@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Character studio stills</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#102b46}canvas{display:block}</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { createCharacter } from '/src/character.js';
+
+const canvas = document.querySelector('#stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: false });
+renderer.setPixelRatio(1);
+renderer.setSize(720, 1280, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const backdrop = document.createElement('canvas'); backdrop.width = 4; backdrop.height = 256;
+const ctx = backdrop.getContext('2d');
+const grad = ctx.createLinearGradient(0, 0, 0, 256);
+grad.addColorStop(0, '#0b2036'); grad.addColorStop(.54, '#123b60'); grad.addColorStop(1, '#1b274f');
+ctx.fillStyle = grad; ctx.fillRect(0, 0, 4, 256);
+const bg = new THREE.CanvasTexture(backdrop); bg.colorSpace = THREE.SRGBColorSpace; scene.background = bg;
+scene.fog = new THREE.Fog(0x1b274f, 10, 24);
+scene.add(new THREE.HemisphereLight(0xc4dcff, 0x171b42, .88));
+const key = new THREE.DirectionalLight(0xffd9b7, 3.35); key.position.set(-3.7, 6.5, 4.5); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024); key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
+key.shadow.camera.top = 4.5; key.shadow.camera.bottom = -1.2; key.shadow.camera.near = .5; key.shadow.camera.far = 14;
+key.shadow.bias = -.00025; key.shadow.normalBias = .025; key.shadow.radius = 5; scene.add(key);
+const fill = new THREE.DirectionalLight(0x91a8ff, .9); fill.position.set(4, 3, 3); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xff8658, 1.65); rim.position.set(-3, 3.6, -4); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(80, 96), new THREE.MeshStandardMaterial({ color: 0x1c274d, roughness: .82 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -.012; floor.receiveShadow = true; scene.add(floor);
+const character = createCharacter({ seed: 17 }); scene.add(character.root);
+const camera = new THREE.PerspectiveCamera(32, 720 / 1280, .08, 40);
+const target = new THREE.Vector3(0, 1.30, 0);
+function setCamera(kind) {
+  if (kind === 'front') camera.position.set(0, 1.92, 5.45);
+  else if (kind === 'side') camera.position.set(5.45, 1.92, .08);
+  else if (kind === 'face') { camera.fov = 28; camera.position.set(0, 2.16, 2.90); target.set(0, 2.20, 0); camera.lookAt(target); camera.updateProjectionMatrix(); return; }
+  else camera.position.set(1.50, 1.92, 5.25);
+  camera.fov = 32; target.set(0, 1.30, 0); camera.lookAt(target); camera.updateProjectionMatrix();
+}
+function drawView(x, w, view, pose, expression, t, lookAt) {
+  renderer.setViewport(x, 0, w, 1280); renderer.setScissor(x, 0, w, 1280); renderer.setScissorTest(true);
+  camera.aspect = w / 1280; setCamera(view); camera.aspect = w / 1280; camera.updateProjectionMatrix();
+  character.evaluate(t, { pose, expression, lookAt });
+  renderer.render(scene, camera);
+}
+window.renderShot = (name, timeOverride) => {
+  renderer.setScissorTest(false);
+  if (name === 'G') {
+    renderer.setSize(2160, 1280, false); camera.aspect = 720 / 1280;
+    drawView(0, 720, 'front', 'point', 'neutral', 1.4);
+    drawView(720, 720, 'threequarter', 'point', 'neutral', 1.4);
+    drawView(1440, 720, 'side', 'point', 'neutral', 1.4);
+    renderer.setScissorTest(false);
+  } else {
+    renderer.setSize(720, 1280, false);
+    const shots = {
+      A: ['threequarter', 'idle', 'neutral', .7],
+      B: ['threequarter', 'idle', 'surprised', 1.17],
+      C: ['threequarter', 'idle', 'worried', 2.2],
+      D: ['threequarter', 'thinking', 'thinking', 3.1],
+      E: ['front', 'point', 'happy', 4.2],
+      F: ['face', 'idle', 'happy', 5.25],
+      H: ['threequarter', 'shrug', 'sly', 6.15]
+    };
+    const [view, pose, expression, shotTime] = shots[name];
+    const lookAt = name === 'D' ? new THREE.Vector3(.55, 2.72, .3) : null;
+    drawView(0, 720, view, pose, expression, timeOverride ?? shotTime, lookAt);
+  }
+  return true;
+};
+window.measureReadbackFrames = (n = 12) => {
+  const gl = renderer.getContext();
+  const pixel = new Uint8Array(4);
+  const start = performance.now();
+  for (let i = 0; i < n; i++) {
+    character.evaluate(i / 24, { pose: 'idle', expression: 'neutral' });
+    renderer.render(scene, camera);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+  }
+  return (performance.now() - start) / n;
+};
+window.renderOneFrame = (t) => window.renderShot('A', t);
+window.ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Round 5 accepted baseline (review-provided, 720x1280, antialias on): 255 ms/frame total. This is below the 350 ms/frame limit.
+
+Round 6 changes retain the same renderer settings and do not add draw calls. A post-Round-6 measurement could not be run locally because this workspace has no Chrome/Chromium executable. The 255 ms figure is the latest measured value supplied in review, not a new Round 6 capture.
+
+The still runner separately records render + one-pixel gl.readPixels, quality-90 JPEG screenshot, PNG screenshot, and one-render + JPEG sequence timing when run with /usr/bin/google-chrome. Production stills A-H remain PNG; JPEG is confined to the timing test.
