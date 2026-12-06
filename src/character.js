@@ -16,12 +16,12 @@ export const poses = Object.freeze({
 });
 
 export const expressions = Object.freeze({
-  neutral: { smile: .02, open: 0, brow: 0, tilt: 0, furrow: 0, eye: 1, cheek: .16 },
-  happy: { smile: .96, open: .035, brow: .15, tilt: 0, furrow: 0, eye: .94, cheek: .3 },
-  surprised: { smile: 0, open: .82, brow: 1, tilt: 0, furrow: 0, eye: 1.25, cheek: .08 },
-  worried: { smile: -.70, open: .025, brow: .58, tilt: .62, furrow: .04, eye: 1.08, cheek: .12 },
-  thinking: { smile: -.04, open: 0, brow: .06, browAsym: [.54, -.48], mouthShift: .035, eye: .96, cheek: .12 },
-  sly: { smile: .78, open: 0, brow: .06, browAsym: [-.28, .22], smirk: .72, eye: .56, cheek: .16 }
+  neutral: { smile: .02, open: 0, mouthWidth: .55, brow: 0, tilt: 0, furrow: 0, eye: 1, cheek: .16 },
+  happy: { smile: 1, open: .56, mouthWidth: .55, brow: .15, tilt: 0, furrow: 0, eye: .94, cheek: .3 },
+  surprised: { smile: 0, open: .9, mouthWidth: .22, brow: 1, tilt: 0, furrow: 0, eye: 1.25, cheek: .08 },
+  worried: { smile: -.75, open: .025, mouthWidth: .55, brow: .58, tilt: .62, furrow: .04, eye: 1.08, cheek: .12 },
+  thinking: { smile: -.04, open: 0, mouthWidth: .55, brow: .06, browAsym: [.54, -.48], mouthShift: .035, eye: .96, cheek: .12 },
+  sly: { smile: .78, open: 0, mouthWidth: .55, brow: .06, browAsym: [-.28, .22], mouthShift: .028, eye: .56, cheek: .16 }
 });
 
 function makeMaterial(color) {
@@ -171,21 +171,54 @@ function fingerGeometry() {
   return gradientLathe([[0, -.5], [.009, -.495], [.014, -.47], [.016, -.38], [.015, .30], [.012, .44], [.007, .49], [0, .5]], 48);
 }
 
-function smileOpeningGeometry(smile, open, shift, smirk) {
-  const width = .095;
-  const left = -.14 + smile * .035 - smirk * .018;
-  const right = -.14 + smile * .035 + smirk * .018;
-  const center = -.15 - smile * .05;
-  const bottom = center - open * .12;
-  const control = 2 * center - (left + right) * .5;
+function mittGeometry() {
   const shape = new THREE.Shape();
-  shape.moveTo(shift - width, left);
-  shape.quadraticCurveTo(shift, control, shift + width, right);
-  shape.quadraticCurveTo(shift + width * .75, bottom - .035, shift, bottom);
-  shape.quadraticCurveTo(shift - width * .75, bottom - .035, shift - width, left);
-  const geometry = new THREE.ShapeGeometry(shape, 48);
-  const position = geometry.attributes.position;
-  for (let i = 0; i < position.count; i++) position.setZ(i, faceDepth(position.getX(i), position.getY(i), .014));
+  shape.moveTo(-.062, -.04);
+  shape.lineTo(-.062, .025);
+  shape.quadraticCurveTo(-.062, .047, -.05, .05);
+  shape.lineTo(-.05, .092);
+  shape.quadraticCurveTo(-.05, .12, -.035, .12);
+  shape.quadraticCurveTo(-.02, .12, -.02, .092);
+  shape.lineTo(-.02, .076);
+  shape.quadraticCurveTo(-.02, .064, -.01, .064);
+  shape.quadraticCurveTo(0, .064, 0, .076);
+  shape.lineTo(0, .107);
+  shape.quadraticCurveTo(0, .135, .015, .135);
+  shape.quadraticCurveTo(.03, .135, .03, .107);
+  shape.lineTo(.03, .076);
+  shape.quadraticCurveTo(.03, .064, .04, .064);
+  shape.quadraticCurveTo(.05, .064, .05, .076);
+  shape.lineTo(.05, .092);
+  shape.quadraticCurveTo(.05, .12, .035, .12);
+  shape.quadraticCurveTo(.02, .12, .02, .092);
+  shape.lineTo(.02, .025);
+  shape.quadraticCurveTo(.015, -.04, -.015, -.043);
+  shape.lineTo(-.04, -.043);
+  shape.quadraticCurveTo(-.062, -.04, -.062, -.04);
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: .034, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: .007, bevelThickness: .007, curveSegments: 8 });
+  geometry.translate(0, 0, -.017);
+  return gradientSphere(geometry);
+}
+
+function mouthFillGeometry(smile, open, headRadius, baseY, width, shift) {
+  const positions = [], indices = [];
+  const height = .22 * headRadius;
+  for (let i = 0; i < 40; i++) {
+    const t = -1 + 2 * i / 39;
+    const x = t * width;
+    const faceX = x + shift;
+    const upperY = baseY + smile * height * (t * t);
+    const lowerY = baseY + smile * height * (t * t) - open * .35 * headRadius * (1 - t * t);
+    positions.push(x, upperY, faceDepth(faceX, upperY, .004));
+    positions.push(x, lowerY, faceDepth(faceX, lowerY, .004));
+  }
+  for (let i = 0; i < 39; i++) {
+    const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+    indices.push(a, b, c, b, d, c);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return geometry;
 }
@@ -211,7 +244,7 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
   const torsoGeometry = weldGeometry(gradientLathe([[0, -.39], [.077, -.39], [.121, -.34], [.124, -.24], [.094, -.04], [.091, .13], [.113, .30], [.118, .36], [.083, .41], [0, .41]], 72));
   const torso = mesh(torsoGeometry, skin, rig);
   torso.position.y = 1.43;
-  const pelvis = mesh(gradientSphere(sphereGeometry(.14, .13, .12, 48, 32)), skin, rig);
+  const pelvis = mesh(gradientSphere(sphereGeometry(.135, .125, .12, 48, 32)), skin, rig);
   pelvis.position.set(0, 1.14, 0);
   const neck = mesh(gradientLathe([[0, -.11], [.10, -.11], [.112, -.07], [.112, .025], [.103, .075], [.073, .11], [0, .11]], 56), skin, rig);
   neck.position.set(0, 1.88, 0);
@@ -220,10 +253,10 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
   rig.add(headPivot);
   const head = mesh(gradientSphere(sphereGeometry(.34, .31, .32, 64, 48)), skin, headPivot);
 
-  const collar = mesh(new THREE.TorusGeometry(.10, .018, 10, 48), accentMat, rig);
+  const collar = mesh(new THREE.TorusGeometry(.085, .03, 12, 48), accentMat, rig);
   collar.rotation.x = Math.PI / 2;
   collar.position.set(0, 1.81, 0);
-  const hemBand = mesh(new THREE.TorusGeometry(.079, .014, 10, 64), accentMat, rig);
+  const hemBand = mesh(new THREE.TorusGeometry(.062, .036, 12, 64), accentMat, rig);
   hemBand.rotation.x = Math.PI / 2;
   hemBand.position.set(0, 1.56, 0);
 
@@ -258,17 +291,16 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
     brows.push(brow);
     blushes.push(cheek);
   }
-  const roundMouthGeometry = new THREE.SphereGeometry(1, 24, 16);
-  const mouth = mesh(roundMouthGeometry, mouthMat, headPivot, false);
-  mouth.position.set(0, -.145, .303);
-  mouth.scale.set(.05, .05, .018);
-  let mouthGeometryKey = 'round';
+  const mouth = mesh(new THREE.BufferGeometry(), mouthMat, headPivot, false);
+  mouth.visible = false;
+  const ovalMouthGeometry = new THREE.SphereGeometry(1, 32, 24);
   const tongue = mesh(new THREE.SphereGeometry(1, 16, 12), tongueMat, headPivot, false);
-  tongue.position.set(0, -.18, .35);
-  tongue.scale.set(.034, .009, .007);
+  tongue.scale.set(.035, .012, .006);
+  tongue.visible = false;
   let smileTube;
   let smileTubeKey = null;
-  const nose = mesh(sphereGeometry(.019, .024, .026, 16, 12), skin, headPivot, false);
+  let mouthFillKey = null;
+  const nose = mesh(gradientSphere(sphereGeometry(.019, .024, .026, 16, 12)), skin, headPivot, false);
   nose.position.set(0, -.015, .313);
 
   const makeJoint = (r, position, parent = rig) => {
@@ -288,26 +320,20 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
   const foreGeo = limbGeometry(.036, .027);
   const thighGeo = limbGeometry(.066, .045);
   const shinGeo = limbGeometry(.045, .031);
-  const fingerBumpGeometry = new THREE.SphereGeometry(1, 10, 8);
   for (let i = 0; i < 2; i++) {
     armUpper.push(mesh(armGeo, skin, rig));
     armLower.push(mesh(foreGeo, skin, rig));
     legUpper.push(mesh(thighGeo, skin, rig));
     legLower.push(mesh(shinGeo, skin, rig));
     const hand = new THREE.Group(); rig.add(hand);
-    mesh(gradientSphere(sphereGeometry(.061, .055, .052, 32, 24)), skin, hand);
-    for (let finger = 0; finger < 4; finger++) {
-      const bump = mesh(fingerBumpGeometry, skin, hand);
-      bump.scale.set(.014, .058, .022);
-      bump.position.set((finger - 1.5) * .025, .071, .012);
-    }
+    mesh(mittGeometry(), skin, hand);
     const thumb = mesh(gradientSphere(sphereGeometry(.028, .045, .030, 24, 16)), skin, hand);
     thumb.position.set(i === 0 ? .048 : -.048, .002, .026);
     const pointer = mesh(fingerGeometry(), skin, hand);
     pointer.scale.set(1, .17, 1);
     pointer.position.set(.018, .14, .014);
     pointer.visible = false;
-    const tip = mesh(new THREE.SphereGeometry(.009, 10, 8), skin, hand);
+    const tip = mesh(gradientSphere(new THREE.SphereGeometry(.009, 10, 8)), skin, hand);
     tip.position.set(.018, .225, .014);
     tip.visible = false;
     const knuckle = mesh(gradientSphere(sphereGeometry(.020, .024, .020, 16, 12)), skin, hand);
@@ -388,7 +414,6 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
     rig.rotation.y = p.twist + Math.sin(time * .55) * .012;
     rig.rotation.x = -p.lean + Math.sin(time * .7) * .006;
     rig.rotation.z = Math.sin(time * .7) * .006;
-    pelvis.position.x = p.weight * .025;
 
     const shoulderPts = [V(-.13, 1.82, 0), V(.13, 1.82, 0)];
     const armLag = .012 * Math.sin(time * 1.35) + .018 * Math.exp(-4 * Math.max(time, 0)) * Math.sin(7 * time);
@@ -473,44 +498,43 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
       blushes[i].material.opacity = expr.cheek ?? .16;
     }
     const smile = clamp(expr.smile ?? 0, -1, 1), open = clamp(expr.open ?? 0, 0, 1);
-    const mouthShift = expr.mouthShift ?? 0, smirk = expr.smirk ?? 0;
-    const cornerL = -.14 + smile * .035 - smirk * .018;
-    const cornerR = -.14 + smile * .035 + smirk * .018;
-    const centerY = -.15 - smile * .05;
-    const smileOpen = open > .12 && smile > .5;
-    const nextMouthKey = smileOpen ? `smile:${smile}:${open}:${mouthShift}:${smirk}` : 'round';
-    if (nextMouthKey !== mouthGeometryKey) {
-      if (mouth.geometry !== roundMouthGeometry) mouth.geometry.dispose();
-      mouth.geometry = smileOpen ? smileOpeningGeometry(smile, open, mouthShift, smirk) : roundMouthGeometry;
-      mouthGeometryKey = nextMouthKey;
+    const mouthShift = expr.mouthShift ?? 0;
+    const headRadius = .34, width = headRadius * (expr.mouthWidth ?? .55);
+    const height = .22 * headRadius, baseY = expr.mouthBaseY ?? -.17;
+    const curvePoints = [];
+    for (let i = 0; i < 40; i++) {
+      const t = -1 + 2 * i / 39;
+      const x = t * width;
+      const y = baseY + smile * height * (t * t);
+      curvePoints.push(V(x, y, faceDepth(x + mouthShift, y, .014)));
     }
-    if (smileOpen) {
-      mouth.scale.set(1, 1, 1);
-      mouth.position.set(0, 0, 0);
-    } else {
-      const roundSize = .05 + open * .02;
-      mouth.scale.set(roundSize, roundSize, .018 + open * .006);
-      mouth.position.set(mouthShift, -.145 - open * .008, faceDepth(mouthShift, -.145 - open * .008, .008));
-    }
-    mouth.visible = open > .12;
-    const bottomY = centerY - open * .12;
-    const tongueDepth = smileOpen ? faceDepth(mouthShift, bottomY, .026) : mouth.position.z + .026;
-    tongue.position.set(mouthShift, bottomY + .018, tongueDepth);
-    tongue.visible = open > .5 && smile > .5;
-    const mouthXY = [
-      [-.095 + mouthShift, cornerL],
-      [-.065 + mouthShift, cornerL * .65 + centerY * .35],
-      [mouthShift, centerY],
-      [.065 + mouthShift, centerY * .35 + cornerR * .65],
-      [.095 + mouthShift, cornerR]
-    ];
-    const smileTubeNextKey = `${smile}:${smirk}:${mouthShift}`;
-    if (open < .18 && smileTubeNextKey !== smileTubeKey) {
-      const curvePoints = mouthXY.map(([x, y]) => V(x, y, faceDepth(x, y, .01)));
-      smileTube = updateRoundedTube(smileTube, curvePoints, .0028, dark, headPivot, 48, 8, .24);
+    const smileTubeNextKey = `${smile}:${width}:${baseY}:${mouthShift}`;
+    if (smileTubeNextKey !== smileTubeKey) {
+      smileTube = updateTube(smileTube, curvePoints, .014 * headRadius, dark, headPivot, 40, 8);
+      smileTube.position.x = mouthShift;
       smileTubeKey = smileTubeNextKey;
     }
-    if (smileTube) smileTube.visible = open < .18;
+    smileTube.visible = open <= .1 || smile > .5;
+    const mouthKey = `${smile}:${open}:${width}:${baseY}:${mouthShift}`;
+    if (open > .1) {
+      const isHappyOpen = smile > .5;
+      if (mouthKey !== mouthFillKey) {
+        if (mouth.geometry !== ovalMouthGeometry) mouth.geometry.dispose();
+        mouth.geometry = isHappyOpen
+          ? mouthFillGeometry(smile, open, headRadius, baseY, width, mouthShift)
+          : ovalMouthGeometry;
+        mouthFillKey = mouthKey;
+      }
+      const ovalY = baseY - .025;
+      mouth.position.set(mouthShift, isHappyOpen ? 0 : ovalY, isHappyOpen ? 0 : faceDepth(mouthShift, ovalY, .008));
+      mouth.scale.set(isHappyOpen ? 1 : width * .4, isHappyOpen ? 1 : .095, .012);
+      mouth.visible = true;
+    } else {
+      mouth.visible = false;
+    }
+    const tongueY = baseY - open * .35 * headRadius + .015;
+    tongue.position.set(mouthShift, tongueY, faceDepth(mouthShift, tongueY, .023));
+    tongue.visible = open > .45 && smile > .5;
     return { root, pose: p, expression: expr };
   }
 

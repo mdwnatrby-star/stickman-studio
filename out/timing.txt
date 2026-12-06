@@ -1,0 +1,8 @@
+Round 4 capture status: not measured. /usr/bin/google-chrome, /usr/bin/chromium, and /usr/bin/chromium-browser are absent in this environment, and no Chrome/Chromium executable was found in standard cache locations. No capture timings are fabricated.
+
+Required measurements (run with `npm run still` in an environment with /usr/bin/google-chrome):
+(a) Render plus a one-pixel gl.readPixels readback: unavailable (browser executable missing).
+(b) JPEG quality-90 page screenshot and one-render + JPEG sequence frame: unavailable (browser executable missing).
+(c) PNG page screenshot: unavailable (browser executable missing).
+
+The capture runner is configured for 720x1280 at deviceScaleFactor 1, antialiasing off, one scene render per evaluated frame, and JPEG quality 90 for A-H stills to avoid PNG encoding overhead on sequences. It will replace this report with measured values when run successfully.

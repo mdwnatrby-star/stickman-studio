@@ -35,40 +35,46 @@ try {
   page.on('pageerror', error => console.error('Page error:', error.message));
   await page.goto(`http://127.0.0.1:${port}/test/character.html`, { waitUntil: 'load' });
   await page.waitForFunction('window.ready === true', { timeout: 30000 });
-  for (const name of ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
+
+  for (const name of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']) {
     const width = name === 'G' ? 2160 : 720;
     await page.setViewport({ width, height: 1280, deviceScaleFactor: 1 });
     await page.evaluate(name => window.renderShot(name), name);
-    await page.screenshot({ path: path.join(out, `${name}.png`), type: 'png', fullPage: false, captureBeyondViewport: false });
-    console.log(`Rendered ${name}.png`);
+    await page.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 90, fullPage: false, captureBeyondViewport: false });
+    console.log(`Rendered ${name}.jpg`);
     if (name === 'G') await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
   }
-  await page.evaluate(() => window.renderShot('A'));
-  const renderMs = await page.evaluate(() => {
-    window.measureFrames(2);
-    return window.measureFrames(8);
+
+  await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
+  await page.evaluate(() => window.renderOneFrame(0));
+  const renderReadbackMs = await page.evaluate(() => {
+    window.measureReadbackFrames(2);
+    return window.measureReadbackFrames(12);
   });
-  const screenshotTimes = [];
-  const combinedTimes = [];
-  for (let i = 0; i < 3; i++) {
-    const frameStart = performance.now();
-    await page.evaluate(t => window.renderTimedFrame(t), 8 + i / 24);
-    const screenshotStart = performance.now();
+  const jpegTimes = [], pngTimes = [], sequenceTimes = [];
+  for (let i = 0; i < 4; i++) {
+    const jpegStart = performance.now();
+    await page.screenshot({ type: 'jpeg', quality: 90, fullPage: false, captureBeyondViewport: false });
+    jpegTimes.push(performance.now() - jpegStart);
+    const pngStart = performance.now();
     await page.screenshot({ type: 'png', fullPage: false, captureBeyondViewport: false });
-    const done = performance.now();
-    screenshotTimes.push(done - screenshotStart);
-    combinedTimes.push(done - frameStart);
+    pngTimes.push(performance.now() - pngStart);
+    const sequenceStart = performance.now();
+    await page.evaluate(t => window.renderOneFrame(t), 8 + i / 24);
+    await page.screenshot({ type: 'jpeg', quality: 90, fullPage: false, captureBeyondViewport: false });
+    sequenceTimes.push(performance.now() - sequenceStart);
   }
   const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
-  const screenshotMs = mean(screenshotTimes);
-  const combinedMs = mean(combinedTimes);
-  fs.writeFileSync(path.join(out, 'timing.txt'),
-    `Headless Chrome / SwiftShader, 720x1280, deviceScaleFactor=1, renderer pixel ratio=1\n` +
-    `Renderer: antialias on, one scene pass, PCF soft shadows, 1024x1024 shadow map\n` +
-    `WebGL render + gl.finish: ${renderMs.toFixed(2)} ms/frame (8 frames)\n` +
-    `PNG screenshot: ${screenshotMs.toFixed(2)} ms/frame (3 viewport captures)\n` +
-    `Render + gl.finish + PNG screenshot: ${combinedMs.toFixed(2)} ms/frame (3 captures)\n`);
-  console.log(`WebGL + gl.finish: ${renderMs.toFixed(2)} ms/frame; screenshot: ${screenshotMs.toFixed(2)} ms/frame`);
+  const jpegMs = mean(jpegTimes), pngMs = mean(pngTimes), sequenceMs = mean(sequenceTimes);
+  const report =
+    `Headless Chrome / SwiftShader; 720x1280 CSS pixels; deviceScaleFactor=1; renderer pixel ratio=1\n` +
+    `Renderer antialias: off; one scene render per evaluated frame; PCF soft shadows; 1024x1024 shadow map\n` +
+    `Render + one-pixel gl.readPixels: ${renderReadbackMs.toFixed(2)} ms/frame (12 measured frames, after 2 warmups)\n` +
+    `JPEG quality-90 page screenshot: ${jpegMs.toFixed(2)} ms/capture (4 captures)\n` +
+    `PNG page screenshot: ${pngMs.toFixed(2)} ms/capture (4 captures)\n` +
+    `One render + JPEG quality-90 screenshot: ${sequenceMs.toFixed(2)} ms/frame (4 captures; target <=500 ms/frame)\n`;
+  fs.writeFileSync(path.join(out, 'timing.txt'), report);
+  console.log(report);
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
