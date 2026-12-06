@@ -40,8 +40,8 @@ try {
     const width = name === 'G' ? 2160 : 720;
     await page.setViewport({ width, height: 1280, deviceScaleFactor: 1 });
     await page.evaluate(name => window.renderShot(name), name);
-    await page.screenshot({ path: path.join(out, `${name}.jpg`), type: 'jpeg', quality: 90, fullPage: false, captureBeyondViewport: false });
-    console.log(`Rendered ${name}.jpg`);
+    await page.screenshot({ path: path.join(out, `${name}.png`), type: 'png', fullPage: false, captureBeyondViewport: false });
+    console.log(`Rendered ${name}.png`);
     if (name === 'G') await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
   }
 
@@ -68,11 +68,11 @@ try {
   const jpegMs = mean(jpegTimes), pngMs = mean(pngTimes), sequenceMs = mean(sequenceTimes);
   const report =
     `Headless Chrome / SwiftShader; 720x1280 CSS pixels; deviceScaleFactor=1; renderer pixel ratio=1\n` +
-    `Renderer antialias: off; one scene render per evaluated frame; PCF soft shadows; 1024x1024 shadow map\n` +
+    `Renderer antialias: on; one scene render per evaluated frame; PCF soft shadows; 1024x1024 shadow map\n` +
     `Render + one-pixel gl.readPixels: ${renderReadbackMs.toFixed(2)} ms/frame (12 measured frames, after 2 warmups)\n` +
     `JPEG quality-90 page screenshot: ${jpegMs.toFixed(2)} ms/capture (4 captures)\n` +
     `PNG page screenshot: ${pngMs.toFixed(2)} ms/capture (4 captures)\n` +
-    `One render + JPEG quality-90 screenshot: ${sequenceMs.toFixed(2)} ms/frame (4 captures; target <=500 ms/frame)\n`;
+    `One render + JPEG quality-90 screenshot: ${sequenceMs.toFixed(2)} ms/frame (4 captures; target <=350 ms/frame)\n`;
   fs.writeFileSync(path.join(out, 'timing.txt'), report);
   console.log(report);
 } finally {

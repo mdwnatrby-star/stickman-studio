@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { createCharacter } from '/src/character.js';
 
 const canvas = document.querySelector('#stage');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, alpha: false });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: false });
 renderer.setPixelRatio(1);
 renderer.setSize(720, 1280, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -46,7 +46,7 @@ const target = new THREE.Vector3(0, 1.30, 0);
 function setCamera(kind) {
   if (kind === 'front') camera.position.set(0, 1.92, 5.45);
   else if (kind === 'side') camera.position.set(5.45, 1.92, .08);
-  else if (kind === 'face') { camera.fov = 28; camera.position.set(.12, 2.25, 1.47); target.set(0, 2.20, 0); camera.lookAt(target); camera.updateProjectionMatrix(); return; }
+  else if (kind === 'face') { camera.fov = 28; camera.position.set(0, 2.16, 2.90); target.set(0, 2.20, 0); camera.lookAt(target); camera.updateProjectionMatrix(); return; }
   else camera.position.set(1.50, 1.92, 5.25);
   camera.fov = 32; target.set(0, 1.30, 0); camera.lookAt(target); camera.updateProjectionMatrix();
 }
