@@ -35,24 +35,39 @@ try {
   page.on('pageerror', error => console.error('Page error:', error.message));
   await page.goto(`http://127.0.0.1:${port}/test/character.html`, { waitUntil: 'load' });
   await page.waitForFunction('window.ready === true', { timeout: 30000 });
-  const shots = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-  for (const name of shots) {
-    await page.evaluate(name => window.renderShot(name), name);
+  for (const name of ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
     const width = name === 'G' ? 2160 : 720;
     await page.setViewport({ width, height: 1280, deviceScaleFactor: 1 });
-    if (name === 'G') await page.evaluate(() => window.renderShot('G'));
-    await page.screenshot({ path: path.join(out, `${name}.png`), type: 'png' });
-    if (name === 'G') await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
+    await page.evaluate(name => window.renderShot(name), name);
+    await page.screenshot({ path: path.join(out, `${name}.png`), type: 'png', fullPage: true });
     console.log(`Rendered ${name}.png`);
+    if (name === 'G') await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
   }
   await page.evaluate(() => window.renderShot('A'));
-  const samples = await page.evaluate(() => {
-    const warmup = window.measureFrames(2);
-    const ms = window.measureFrames(10);
-    return { warmup, ms };
+  const renderMs = await page.evaluate(() => {
+    window.measureFrames(2);
+    return window.measureFrames(8);
   });
-  fs.writeFileSync(path.join(out, 'timing.txt'), `Measured on headless Chrome / SwiftShader\nWarm-up average: ${samples.warmup.toFixed(2)} ms/frame\nSteady-state average: ${samples.ms.toFixed(2)} ms/frame\n`);
-  console.log(`Steady-state: ${samples.ms.toFixed(2)} ms/frame`);
+  const screenshotTimes = [];
+  const combinedTimes = [];
+  for (let i = 0; i < 3; i++) {
+    const frameStart = performance.now();
+    await page.evaluate(t => window.renderTimedFrame(t), 8 + i / 24);
+    const screenshotStart = performance.now();
+    await page.screenshot({ type: 'png', fullPage: true });
+    const done = performance.now();
+    screenshotTimes.push(done - screenshotStart);
+    combinedTimes.push(done - frameStart);
+  }
+  const mean = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const screenshotMs = mean(screenshotTimes);
+  const combinedMs = mean(combinedTimes);
+  fs.writeFileSync(path.join(out, 'timing.txt'),
+    `Headless Chrome / SwiftShader, 720x1280\n` +
+    `WebGL render + gl.finish: ${renderMs.toFixed(2)} ms/frame (8 frames)\n` +
+    `Full-page screenshot: ${screenshotMs.toFixed(2)} ms/frame (3 captures)\n` +
+    `Render + gl.finish + screenshot: ${combinedMs.toFixed(2)} ms/frame (3 captures)\n`);
+  console.log(`WebGL + gl.finish: ${renderMs.toFixed(2)} ms/frame; screenshot: ${screenshotMs.toFixed(2)} ms/frame`);
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
