@@ -1,0 +1,59 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const out = path.join(root, 'out');
+fs.mkdirSync(out, { recursive: true });
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.png': 'image/png' };
+const server = http.createServer((req, res) => {
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
+  catch { res.writeHead(400).end('Bad request'); return; }
+  const file = path.resolve(root, `.${pathname}`);
+  if (!file.startsWith(root + path.sep) && file !== root) { res.writeHead(403).end('Forbidden'); return; }
+  fs.readFile(file, (error, data) => {
+    if (error) { res.writeHead(404).end('Not found'); return; }
+    res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.end(data);
+  });
+});
+
+let browser;
+try {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  browser = await puppeteer.launch({
+    executablePath: '/usr/bin/google-chrome',
+    headless: 'new',
+    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+  });
+  const page = await browser.newPage({ viewport: { width: 720, height: 1280 }, deviceScaleFactor: 1 });
+  page.on('console', message => { if (message.type() === 'error') console.error('Browser:', message.text()); });
+  page.on('pageerror', error => console.error('Page error:', error.message));
+  await page.goto(`http://127.0.0.1:${port}/test/character.html`, { waitUntil: 'load' });
+  await page.waitForFunction('window.ready === true', { timeout: 30000 });
+  const shots = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  for (const name of shots) {
+    await page.evaluate(name => window.renderShot(name), name);
+    const width = name === 'G' ? 2160 : 720;
+    await page.setViewport({ width, height: 1280, deviceScaleFactor: 1 });
+    if (name === 'G') await page.evaluate(() => window.renderShot('G'));
+    await page.screenshot({ path: path.join(out, `${name}.png`), type: 'png' });
+    if (name === 'G') await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
+    console.log(`Rendered ${name}.png`);
+  }
+  await page.evaluate(() => window.renderShot('A'));
+  const samples = await page.evaluate(() => {
+    const warmup = window.measureFrames(2);
+    const ms = window.measureFrames(10);
+    return { warmup, ms };
+  });
+  fs.writeFileSync(path.join(out, 'timing.txt'), `Measured on headless Chrome / SwiftShader\nWarm-up average: ${samples.warmup.toFixed(2)} ms/frame\nSteady-state average: ${samples.ms.toFixed(2)} ms/frame\n`);
+  console.log(`Steady-state: ${samples.ms.toFixed(2)} ms/frame`);
+} finally {
+  if (browser) await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}
