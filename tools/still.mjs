@@ -36,14 +36,68 @@ try {
   await page.goto(`http://127.0.0.1:${port}/test/character.html`, { waitUntil: 'load' });
   await page.waitForFunction('window.ready === true', { timeout: 30000 });
 
-  for (const name of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']) {
+  const shotNames = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  for (const name of shotNames) {
     const width = name === 'G' ? 2160 : 720;
     await page.setViewport({ width, height: 1280, deviceScaleFactor: 1 });
     await page.evaluate(name => window.renderShot(name), name);
     await page.screenshot({ path: path.join(out, `${name}.png`), type: 'png', fullPage: false, captureBeyondViewport: false });
     console.log(`Rendered ${name}.png`);
-    if (name === 'G') await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
   }
+
+  for (const name of shotNames) {
+    await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
+    if (name === 'G') {
+      const dataUrl = await page.evaluate(() => window.renderPostTriptych());
+      fs.writeFileSync(path.join(out, 'post-G.png'), Buffer.from(dataUrl.split(',')[1], 'base64'));
+    } else {
+      await page.evaluate(name => window.renderPostShot(name), name);
+      await page.screenshot({ path: path.join(out, `post-${name}.png`), type: 'png', fullPage: false, captureBeyondViewport: false });
+    }
+    console.log(`Rendered post-${name}.png`);
+  }
+
+  const compare = async name => {
+    await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
+    await page.evaluate(name => window.renderShot(name), name);
+    const raw = await page.screenshot({ type: 'png', fullPage: false, captureBeyondViewport: false });
+    await page.evaluate(name => window.renderPostShot(name), name);
+    const processed = await page.screenshot({ type: 'png', fullPage: false, captureBeyondViewport: false });
+    const dataUrl = await page.evaluate(async ([left, right]) => {
+      const load = source => new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = `data:image/png;base64,${source}`;
+      });
+      const [a, b] = await Promise.all([load(left), load(right)]);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1440; canvas.height = 1280;
+      const context = canvas.getContext('2d');
+      context.drawImage(a, 0, 0); context.drawImage(b, 720, 0);
+      return canvas.toDataURL('image/png');
+    }, [raw.toString('base64'), processed.toString('base64')]);
+    fs.writeFileSync(path.join(out, `post-compare-${name}.png`), Buffer.from(dataUrl.split(',')[1], 'base64'));
+  };
+  await compare('A');
+  await compare('F');
+
+  await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
+  await page.evaluate(() => window.renderShot('F'));
+  const postMeasurements = {};
+  for (const effect of ['baseline', 'bloom', 'dof', 'grade', 'full']) {
+    postMeasurements[effect] = await page.evaluate(name => window.measurePostCase(name, 3), effect);
+  }
+  const postReport =
+    `Headless Chrome / SwiftShader; 720x1280; antialias on; render plus gl.finish synchronization; 2 warmups + 3 measured frames per case\n` +
+    `Baseline (scene render + output): ${postMeasurements.baseline.toFixed(2)} ms/frame\n` +
+    `Bloom only: ${postMeasurements.bloom.toFixed(2)} ms/frame\n` +
+    `DOF only (half-resolution depth + 5 taps): ${postMeasurements.dof.toFixed(2)} ms/frame\n` +
+    `Color grade/vignette only: ${postMeasurements.grade.toFixed(2)} ms/frame\n` +
+    `Full post chain: ${postMeasurements.full.toFixed(2)} ms/frame (budget <=700 ms/frame)\n` +
+    `Bloom is rendered at half resolution; DOF depth is half resolution.\n`;
+  fs.writeFileSync(path.join(out, 'timing-post.txt'), postReport);
+  console.log(postReport);
 
   await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
   await page.evaluate(() => window.renderOneFrame(0));

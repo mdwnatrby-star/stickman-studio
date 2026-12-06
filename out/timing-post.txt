@@ -1,0 +1,9 @@
+Post-processing timing status: unverified. Chrome/Chromium is not installed in this workspace, so the still runner could not execute and no per-effect values are available. No timings are estimated or fabricated.
+
+Baseline scene + output: N/A
+Bloom only: N/A
+DOF only: N/A
+Color grade/vignette only: N/A
+Full post chain: N/A (700 ms/frame budget not verified)
+
+The runner measures each case independently with two warm-up frames, three timed frames, and gl.finish synchronization at 720x1280. Bloom targets and the DOF depth target are half resolution to limit software GL cost.
