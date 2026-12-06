@@ -200,6 +200,31 @@ function mittGeometry() {
   return gradientSphere(geometry);
 }
 
+function tongueCavityGeometry(smile, open, baseY, mouthWidth, shift) {
+  const positions = [], indices = [];
+  const halfWidth = mouthWidth * .5, extent = .27;
+  const curveDepth = .12 * mouthWidth, openDepth = open * (.28 / .6) * mouthWidth;
+  const samples = 20;
+  for (let i = 0; i <= samples; i++) {
+    const t = -extent + 2 * extent * i / samples;
+    const x = t * halfWidth;
+    const lowerY = baseY + smile * curveDepth * t * t - openDepth * (1 - t * t) + .001;
+    const cap = Math.sqrt(Math.max(0, 1 - (t / extent) ** 2));
+    const upperY = lowerY + .022 * cap;
+    positions.push(x, upperY, faceDepth(x + shift, upperY, .01));
+    positions.push(x, lowerY, faceDepth(x + shift, lowerY, .01));
+  }
+  for (let i = 0; i < samples; i++) {
+    const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+    indices.push(a, b, c, b, d, c);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function shadeMouthGeometry(geometry) {
   const position = geometry.attributes.position;
   const upper = new THREE.Color(0x421526), lower = new THREE.Color(0x762a42);
@@ -281,7 +306,6 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
 
   const eyeWhiteMat = new THREE.MeshPhysicalMaterial({ color: 0xfffbf6, roughness: .19, clearcoat: .5 });
   const eyes = [];
-  const lids = [];
   const brows = [];
   const browKeys = [null, null];
   const blushes = [];
@@ -297,28 +321,32 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
     glintA.position.set(-.021, .027, .071);
     const glintB = mesh(new THREE.SphereGeometry(.008, 8, 6), white, eyeRoot, false);
     glintB.position.set(.025, -.018, .070);
-    const lidMat = new THREE.MeshPhysicalMaterial({ color: body, roughness: .37, clearcoat: .25 });
-    const upper = tube([[-.086, .02, .01], [-.065, .074, .025], [0, .09, .027], [.065, .072, .025], [.086, .015, .01]], .014, lidMat, eyeRoot, 20, 6);
-    const lower = tube([[-.082, -.025, .006], [-.045, -.072, .02], [.015, -.084, .02], [.07, -.052, .012]], .009, lidMat, eyeRoot, 16, 6);
+    const lidColor = new THREE.Color(body).multiplyScalar(.88);
+    const lidMat = new THREE.MeshPhysicalMaterial({ color: lidColor, roughness: .48, clearcoat: .08 });
+    const lidXY = [[-.086, .015], [-.068, .05], [-.043, .073], [0, .084], [.043, .073], [.068, .05], [.086, .015]];
+    const lidPoints = lidXY.map(([x, y]) => {
+      const z = .034 * Math.sqrt(Math.max(.02, 1 - (x / .09) ** 2 - (y / .093) ** 2)) + .002;
+      return V(x, y, z);
+    });
+    tube(lidPoints, .0065, lidMat, eyeRoot, 32, 6);
     const cheekMat = new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: .18, depthWrite: false });
     const cheek = mesh(sphereGeometry(.075, .027, .008, 16, 12), cheekMat, headPivot, false);
     cheek.position.set(side * .22, -.105, faceDepth(side * .22, -.105, .012));
     const initialBrow = [[side * .06, .16], [side * .11, .195], [side * .17, .20], [side * .22, .17], [side * .26, .16]];
     const brow = roundedTube(initialBrow.map(([x, y]) => V(x, y, faceDepth(x, y, .014))), .019, browMat, headPivot, 32, 8, .35);
     eyes.push({ eyeRoot, sclera, iris, glintA, glintB, side });
-    lids.push({ upper, lower, eyeRoot });
     brows.push(brow);
     blushes.push(cheek);
   }
   const mouth = mesh(new THREE.BufferGeometry(), mouthMat, headPivot, false);
   mouth.visible = false;
   const ovalMouthGeometry = shadeMouthGeometry(new THREE.SphereGeometry(1, 32, 24));
-  const tongue = mesh(new THREE.SphereGeometry(1, 16, 12), tongueMat, headPivot, false);
-  tongue.scale.set(.035, .012, .006);
+  const tongue = mesh(new THREE.BufferGeometry(), tongueMat, headPivot, false);
   tongue.visible = false;
   let smileTube;
   let smileTubeKey = null;
   let mouthFillKey = null;
+  let tongueGeometryKey = null;
   const nose = mesh(gradientSphere(sphereGeometry(.019, .024, .026, 16, 12)), skin, headPivot, false);
   nose.position.set(0, -.015, .313);
 
@@ -345,6 +373,7 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
     legUpper.push(mesh(thighGeo, skin, rig));
     legLower.push(mesh(shinGeo, skin, rig));
     const hand = new THREE.Group(); rig.add(hand);
+    hand.scale.setScalar(1.4);
     mesh(mittGeometry(), skin, hand);
     const thumb = mesh(gradientSphere(sphereGeometry(.028, .045, .030, 24, 16)), skin, hand);
     thumb.position.set(i === 0 ? .048 : -.048, .002, .026);
@@ -494,11 +523,6 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
       e.iris.scale.y = Math.min(1, eyeOpen * .92);
       e.glintA.visible = eyeOpen > .35; e.glintB.visible = eyeOpen > .35;
     }
-    for (const lid of lids) {
-      lid.upper.position.y = -.03 - squint * .075 + blink * .055;
-      lid.lower.position.y = blink * -.025;
-      lid.upper.scale.y = 1 + blink * .35 + squint * .15;
-    }
     for (let i = 0; i < brows.length; i++) {
       const side = i === 0 ? -1 : 1;
       const lift = (expr.brow ?? 0) + (expr.browAsym?.[i] ?? 0);
@@ -557,10 +581,18 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
     } else {
       mouth.visible = false;
     }
-    const openDepth = open * (.28 / .6) * mouthWidth;
-    const tongueY = baseY - openDepth + tongue.scale.y;
-    tongue.position.set(mouthShift, tongueY, faceDepth(mouthShift, tongueY, .023));
-    tongue.visible = open > .45 && smile > .5;
+    const openSmile = open > .1 && smile > .5;
+    if (openSmile) {
+      if (mouthKey !== tongueGeometryKey) {
+        tongue.geometry.dispose();
+        tongue.geometry = tongueCavityGeometry(smile, open, baseY, mouthWidth, mouthShift);
+        tongueGeometryKey = mouthKey;
+      }
+      tongue.position.x = mouthShift;
+      tongue.visible = mouth.visible;
+    } else {
+      tongue.visible = false;
+    }
     return { root, pose: p, expression: expr };
   }
 

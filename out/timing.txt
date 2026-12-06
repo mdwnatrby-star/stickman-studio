@@ -1,5 +1,5 @@
-Round 5 render settings: 720x1280, deviceScaleFactor=1, renderer pixel ratio=1, antialiasing on, one scene render per evaluated frame, PCF soft shadows, 1024x1024 shadow map.
+Round 5 accepted baseline (review-provided, 720x1280, antialias on): 255 ms/frame total. This is below the 350 ms/frame limit.
 
-The prior review reported 170 ms/frame for the previous antialias-off setup. A new antialias-on measurement could not be captured in this workspace: no Chrome/Chromium executable was found under /usr, /opt, or /home/user, including /usr/bin/google-chrome. New render/readback, JPEG, PNG, and combined-frame timings are unavailable; the <=350 ms/frame limit therefore remains unverified.
+Round 6 changes retain the same renderer settings and do not add draw calls. A post-Round-6 measurement could not be run locally because this workspace has no Chrome/Chromium executable. The 255 ms figure is the latest measured value supplied in review, not a new Round 6 capture.
 
-The still runner measures (a) render plus one-pixel gl.readPixels, (b) a quality-90 JPEG page screenshot and one-render-plus-JPEG sequence frame, and (c) a PNG page screenshot. Production stills A-H are PNG; JPEG is used only in the timing benchmark. Run `npm run still` with /usr/bin/google-chrome available to replace this note with the measured timings.
+The still runner separately records render + one-pixel gl.readPixels, quality-90 JPEG screenshot, PNG screenshot, and one-render + JPEG sequence timing when run with /usr/bin/google-chrome. Production stills A-H remain PNG; JPEG is confined to the timing test.
