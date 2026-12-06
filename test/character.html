@@ -27,26 +27,27 @@ const scene = new THREE.Scene();
 const backdrop = document.createElement('canvas'); backdrop.width = 4; backdrop.height = 256;
 const ctx = backdrop.getContext('2d');
 const grad = ctx.createLinearGradient(0, 0, 0, 256);
-grad.addColorStop(0, '#0b2036'); grad.addColorStop(.54, '#123b60'); grad.addColorStop(1, '#18546b');
+grad.addColorStop(0, '#0b2036'); grad.addColorStop(.54, '#123b60'); grad.addColorStop(1, '#1b274f');
 ctx.fillStyle = grad; ctx.fillRect(0, 0, 4, 256);
 const bg = new THREE.CanvasTexture(backdrop); bg.colorSpace = THREE.SRGBColorSpace; scene.background = bg;
+scene.fog = new THREE.Fog(0x1b274f, 10, 24);
 scene.add(new THREE.HemisphereLight(0xc4dcff, 0x171b42, .88));
 const key = new THREE.DirectionalLight(0xffd9b7, 3.35); key.position.set(-3.7, 6.5, 4.5); key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024); key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
 key.shadow.camera.top = 4.5; key.shadow.camera.bottom = -1.2; key.shadow.camera.near = .5; key.shadow.camera.far = 14;
 key.shadow.bias = -.00025; key.shadow.normalBias = .025; key.shadow.radius = 5; scene.add(key);
 const fill = new THREE.DirectionalLight(0x91a8ff, .9); fill.position.set(4, 3, 3); scene.add(fill);
-const rim = new THREE.DirectionalLight(0xff287f, 3.4); rim.position.set(-3, 3.6, -4); scene.add(rim);
-const floor = new THREE.Mesh(new THREE.CircleGeometry(8, 80), new THREE.MeshStandardMaterial({ color: 0x1d3b4a, roughness: .72 }));
+const rim = new THREE.DirectionalLight(0xff8658, 1.65); rim.position.set(-3, 3.6, -4); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(80, 96), new THREE.MeshStandardMaterial({ color: 0x1c274d, roughness: .82 }));
 floor.rotation.x = -Math.PI / 2; floor.position.y = -.012; floor.receiveShadow = true; scene.add(floor);
 const character = createCharacter({ seed: 17 }); scene.add(character.root);
 const camera = new THREE.PerspectiveCamera(32, 720 / 1280, .08, 40);
 const target = new THREE.Vector3(0, 1.30, 0);
 function setCamera(kind) {
-  if (kind === 'front') camera.position.set(0, 1.92, 5.35);
-  else if (kind === 'side') camera.position.set(5.35, 1.92, .08);
+  if (kind === 'front') camera.position.set(0, 1.92, 5.45);
+  else if (kind === 'side') camera.position.set(5.45, 1.92, .08);
   else if (kind === 'face') { camera.fov = 28; camera.position.set(.12, 2.25, 1.47); target.set(0, 2.20, 0); camera.lookAt(target); camera.updateProjectionMatrix(); return; }
-  else camera.position.set(1.50, 1.92, 5.15);
+  else camera.position.set(1.50, 1.92, 5.25);
   camera.fov = 32; target.set(0, 1.30, 0); camera.lookAt(target); camera.updateProjectionMatrix();
 }
 function drawView(x, w, view, pose, expression, t, lookAt) {

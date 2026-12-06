@@ -39,7 +39,7 @@ try {
     const width = name === 'G' ? 2160 : 720;
     await page.setViewport({ width, height: 1280, deviceScaleFactor: 1 });
     await page.evaluate(name => window.renderShot(name), name);
-    await page.screenshot({ path: path.join(out, `${name}.png`), type: 'png', fullPage: true });
+    await page.screenshot({ path: path.join(out, `${name}.png`), type: 'png', fullPage: false, captureBeyondViewport: false });
     console.log(`Rendered ${name}.png`);
     if (name === 'G') await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
   }
@@ -54,7 +54,7 @@ try {
     const frameStart = performance.now();
     await page.evaluate(t => window.renderTimedFrame(t), 8 + i / 24);
     const screenshotStart = performance.now();
-    await page.screenshot({ type: 'png', fullPage: true });
+    await page.screenshot({ type: 'png', fullPage: false, captureBeyondViewport: false });
     const done = performance.now();
     screenshotTimes.push(done - screenshotStart);
     combinedTimes.push(done - frameStart);
@@ -63,10 +63,11 @@ try {
   const screenshotMs = mean(screenshotTimes);
   const combinedMs = mean(combinedTimes);
   fs.writeFileSync(path.join(out, 'timing.txt'),
-    `Headless Chrome / SwiftShader, 720x1280\n` +
+    `Headless Chrome / SwiftShader, 720x1280, deviceScaleFactor=1, renderer pixel ratio=1\n` +
+    `Renderer: antialias on, one scene pass, PCF soft shadows, 1024x1024 shadow map\n` +
     `WebGL render + gl.finish: ${renderMs.toFixed(2)} ms/frame (8 frames)\n` +
-    `Full-page screenshot: ${screenshotMs.toFixed(2)} ms/frame (3 captures)\n` +
-    `Render + gl.finish + screenshot: ${combinedMs.toFixed(2)} ms/frame (3 captures)\n`);
+    `PNG screenshot: ${screenshotMs.toFixed(2)} ms/frame (3 viewport captures)\n` +
+    `Render + gl.finish + PNG screenshot: ${combinedMs.toFixed(2)} ms/frame (3 captures)\n`);
   console.log(`WebGL + gl.finish: ${renderMs.toFixed(2)} ms/frame; screenshot: ${screenshotMs.toFixed(2)} ms/frame`);
 } finally {
   if (browser) await browser.close();
