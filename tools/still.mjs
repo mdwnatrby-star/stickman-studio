@@ -31,8 +31,11 @@ try {
     args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
   });
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 }, deviceScaleFactor: 1 });
-  page.on('console', message => { if (message.type() === 'error') console.error('Browser:', message.text()); });
-  page.on('pageerror', error => console.error('Page error:', error.message));
+  const browserErrors = [];
+  page.on('console', message => {
+    if (message.type() === 'error') { browserErrors.push(message.text()); console.error('Browser:', message.text()); }
+  });
+  page.on('pageerror', error => { browserErrors.push(error.message); console.error('Page error:', error.message); });
   await page.goto(`http://127.0.0.1:${port}/test/character.html`, { waitUntil: 'load' });
   await page.waitForFunction('window.ready === true', { timeout: 30000 });
 
@@ -56,31 +59,26 @@ try {
     }
     console.log(`Rendered post-${name}.png`);
   }
+  for (const name of shotNames) {
+    const raw = fs.readFileSync(path.join(out, `${name}.png`));
+    const processed = fs.readFileSync(path.join(out, `post-${name}.png`));
+    if (raw.equals(processed)) throw new Error(`Post-processing did not change ${name}.png`);
+  }
 
   const compare = async name => {
     await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
     await page.evaluate(name => window.renderShot(name), name);
-    const raw = await page.screenshot({ type: 'png', fullPage: false, captureBeyondViewport: false });
+    await page.evaluate(() => { window.beginPostCompare(); window.beginPixelCompare(); });
     await page.evaluate(name => window.renderPostShot(name), name);
-    const processed = await page.screenshot({ type: 'png', fullPage: false, captureBeyondViewport: false });
-    const dataUrl = await page.evaluate(async ([left, right]) => {
-      const load = source => new Promise((resolve, reject) => {
-        const image = new Image();
-        image.onload = () => resolve(image);
-        image.onerror = reject;
-        image.src = `data:image/png;base64,${source}`;
-      });
-      const [a, b] = await Promise.all([load(left), load(right)]);
-      const canvas = document.createElement('canvas');
-      canvas.width = 1440; canvas.height = 1280;
-      const context = canvas.getContext('2d');
-      context.drawImage(a, 0, 0); context.drawImage(b, 720, 0);
-      return canvas.toDataURL('image/png');
-    }, [raw.toString('base64'), processed.toString('base64')]);
+    const dataUrl = await page.evaluate(() => window.finishPostCompare());
     fs.writeFileSync(path.join(out, `post-compare-${name}.png`), Buffer.from(dataUrl.split(',')[1], 'base64'));
+    const metrics = await page.evaluate(() => window.finishPixelCompare());
+    console.log(`${name} raw/post: mean absolute pixel difference ${metrics.meanAbsoluteDifference.toFixed(3)} / 255; brightest 1% luma raw ${metrics.brightestOnePercentRawLuma.toFixed(2)}, post ${metrics.brightestOnePercentPostLuma.toFixed(2)} / 255`);
+    if (metrics.meanAbsoluteDifference <= .25) throw new Error(`Post effect is not measurably visible in ${name} (MAD ${metrics.meanAbsoluteDifference})`);
   };
   await compare('A');
   await compare('F');
+  if (browserErrors.length) throw new Error(`Browser reported errors:\n${browserErrors.join('\n')}`);
 
   await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
   await page.evaluate(() => window.renderShot('F'));

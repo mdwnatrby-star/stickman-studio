@@ -10,9 +10,9 @@ const gradeShader = {
   uniforms: {
     tDiffuse: { value: null },
     uAspect: { value: 720 / 1280 },
-    uWarmth: { value: .16 },
-    uCool: { value: .18 },
-    uVignette: { value: .13 }
+    uWarmth: { value: .30 },
+    uCool: { value: .32 },
+    uVignette: { value: .19 }
   },
   vertexShader: `
     varying vec2 vUv;
@@ -33,11 +33,11 @@ const gradeShader = {
       float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
       float shadows = 1.0 - smoothstep(0.08, 0.48, luminance);
       float highlights = smoothstep(0.38, 0.92, luminance);
-      color *= mix(vec3(1.0), vec3(0.89, 1.015, 1.04), shadows * uCool);
-      color *= mix(vec3(1.0), vec3(1.055, 1.018, 0.965), highlights * uWarmth);
-      color = (color - vec3(0.18)) * 1.045 + vec3(0.18);
+      color *= mix(vec3(1.0), vec3(0.84, 1.015, 1.06), shadows * uCool);
+      color *= mix(vec3(1.0), vec3(1.06, 1.02, 0.94), highlights * uWarmth);
+      color = (color - vec3(0.18)) * 1.08 + vec3(0.18);
       vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
-      float vignette = smoothstep(0.30, 0.59, length(p)) * uVignette;
+      float vignette = smoothstep(0.22, 0.59, length(p)) * uVignette;
       color *= 1.0 - vignette;
       gl_FragColor = vec4(max(color, vec3(0.0)), 1.0);
     }
@@ -49,8 +49,8 @@ const dofShader = {
     tDiffuse: { value: null },
     tDepth: { value: null },
     uFocus: { value: 3.0 },
-    uAperture: { value: .018 },
-    uMaxBlur: { value: .014 },
+    uAperture: { value: .08 },
+    uMaxBlur: { value: .018 },
     uAspect: { value: 720 / 1280 },
     uNear: { value: .08 },
     uFar: { value: 40.0 }
@@ -76,7 +76,7 @@ const dofShader = {
     void main() {
       float depth = unpackRGBAToDepth(texture2D(tDepth, vUv));
       float viewZ = perspectiveDepthToViewZ(depth, uNear, uFar);
-      float coc = clamp(abs(-viewZ - uFocus) * uAperture, 0.0, uMaxBlur);
+      float coc = clamp(abs(-viewZ - uFocus) / max(uFocus, 0.001) * uAperture, 0.0, uMaxBlur);
       vec2 delta = vec2(coc / max(uAspect, 0.001), coc);
       vec4 color = texture2D(tDiffuse, vUv) * 0.40;
       color += texture2D(tDiffuse, vUv + vec2(delta.x, 0.0)) * 0.15;
@@ -114,8 +114,8 @@ class FastDofPass extends Pass {
       toneMapped: false
     });
     this.material.uniforms.tDepth.value = this.depthTarget.texture;
-    this.material.uniforms.uAperture.value = options.aperture ?? .018;
-    this.material.uniforms.uMaxBlur.value = options.maxBlur ?? .014;
+    this.material.uniforms.uAperture.value = options.aperture ?? .08;
+    this.material.uniforms.uMaxBlur.value = options.maxBlur ?? .018;
     this.fsQuad = new FullScreenQuad(this.material);
     this._clearColor = new THREE.Color();
     this._viewPoint = new THREE.Vector3();
@@ -181,7 +181,7 @@ export function createPost(renderer, scene, camera, opts = {}) {
     effects.push(dofPass);
   }
   if (opts.bloom !== false) {
-    bloomPass = new UnrealBloomPass(new THREE.Vector2(360, 640), opts.bloomStrength ?? .28, .48, opts.bloomThreshold ?? .88);
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(360, 640), opts.bloomStrength ?? .42, .48, opts.bloomThreshold ?? .90);
     const setBloomSize = bloomPass.setSize.bind(bloomPass);
     bloomPass.setSize = (width, height) => setBloomSize(Math.max(1, Math.round(width * .5)), Math.max(1, Math.round(height * .5)));
     passes.push(bloomPass);

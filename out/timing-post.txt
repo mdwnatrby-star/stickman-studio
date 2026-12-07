@@ -1,9 +1,11 @@
-Post-processing timing status: unverified. Chrome/Chromium is not installed in this workspace, so the still runner could not execute and no per-effect values are available. No timings are estimated or fabricated.
+Round 1 verification status: NOT MEASURED. This workspace has no /usr/bin/google-chrome or Chromium executable, so npm run still cannot be run here. No timing or pixel values are fabricated.
 
-Baseline scene + output: N/A
+Per-effect timing (720x1280, SwiftShader):
+Baseline: N/A
 Bloom only: N/A
 DOF only: N/A
 Color grade/vignette only: N/A
-Full post chain: N/A (700 ms/frame budget not verified)
+Full chain: N/A (700 ms/frame budget unverified)
+Raw/post pixel difference and brightest-1% luma for A and F: N/A (browser render unavailable)
 
-The runner measures each case independently with two warm-up frames, three timed frames, and gl.finish synchronization at 720x1280. Bloom targets and the DOF depth target are half resolution to limit software GL cost.
+The still runner runs two warm-up frames and three measured frames per timing case with gl.finish synchronization. Bloom and the packed-depth target are half resolution. It logs the raw/post mean absolute RGB pixel difference and brightest-1% luma for A and F, and aborts if post PNG bytes match their raw counterparts.

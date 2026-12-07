@@ -85,7 +85,7 @@ window.renderShot = (name, timeOverride, postMode = false) => {
     };
     const [view, pose, expression, shotTime] = shots[name];
     const lookAt = name === 'D' ? new THREE.Vector3(.55, 2.72, .3) : null;
-    drawView(0, 720, view, pose, expression, timeOverride ?? shotTime, lookAt);
+    drawView(0, 720, view, pose, expression, timeOverride ?? shotTime, lookAt, postMode);
   }
   return true;
 };
@@ -93,28 +93,70 @@ window.renderPostShot = (name, timeOverride) => {
   if (name === 'G') throw new Error('Use renderPostTriptych for G');
   return window.renderShot(name, timeOverride, true);
 };
-window.renderPostTriptych = async () => {
+window.renderPostTriptych = () => {
   renderer.setSize(720, 1280, false);
   const views = [['front', 0], ['threequarter', 720], ['side', 1440]];
-  const tiles = [];
-  for (const [view] of views) {
-    drawView(0, 720, view, 'point', 'neutral', 1.4, null, true);
-    tiles.push(canvas.toDataURL('image/png'));
-  }
   const triptych = document.createElement('canvas');
   triptych.width = 2160; triptych.height = 1280;
   const ctx = triptych.getContext('2d');
-  for (let i = 0; i < tiles.length; i++) {
-    const image = new Image();
-    await new Promise((resolve, reject) => {
-      image.onload = resolve;
-      image.onerror = reject;
-      image.src = tiles[i];
-    });
-    ctx.drawImage(image, views[i][1], 0);
+  for (const [view, x] of views) {
+    drawView(0, 720, view, 'point', 'neutral', 1.4, null, true);
+    ctx.drawImage(canvas, x, 0);
   }
   renderer.setScissorTest(false);
   return triptych.toDataURL('image/png');
+};
+let compareCanvas, compareContext, rawComparePixels;
+function readCanvasPixels() {
+  const gl = renderer.getContext();
+  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+  const pixels = new Uint8Array(size.x * size.y * 4);
+  gl.readPixels(0, 0, size.x, size.y, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+  return { pixels, width: size.x, height: size.y };
+}
+function brightestOnePercent(pixels) {
+  const histogram = new Uint32Array(256);
+  const count = pixels.length / 4;
+  for (let i = 0; i < pixels.length; i += 4) {
+    const luma = Math.round(.2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2]);
+    histogram[luma]++;
+  }
+  let remaining = Math.max(1, Math.ceil(count * .01)), total = 0;
+  for (let value = 255; value >= 0 && remaining > 0; value--) {
+    const take = Math.min(remaining, histogram[value]);
+    total += value * take;
+    remaining -= take;
+  }
+  return total / Math.max(1, Math.ceil(count * .01));
+}
+window.beginPostCompare = () => {
+  compareCanvas = document.createElement('canvas');
+  compareCanvas.width = 1440; compareCanvas.height = 1280;
+  compareContext = compareCanvas.getContext('2d');
+  compareContext.drawImage(canvas, 0, 0);
+};
+window.finishPostCompare = () => {
+  compareContext.drawImage(canvas, 720, 0);
+  return compareCanvas.toDataURL('image/png');
+};
+window.beginPixelCompare = () => { rawComparePixels = readCanvasPixels(); };
+window.finishPixelCompare = () => {
+  const processed = readCanvasPixels();
+  if (!rawComparePixels || rawComparePixels.pixels.length !== processed.pixels.length) throw new Error('Raw/post pixel dimensions differ');
+  let difference = 0;
+  for (let i = 0; i < processed.pixels.length; i += 4) {
+    difference += Math.abs(rawComparePixels.pixels[i] - processed.pixels[i]);
+    difference += Math.abs(rawComparePixels.pixels[i + 1] - processed.pixels[i + 1]);
+    difference += Math.abs(rawComparePixels.pixels[i + 2] - processed.pixels[i + 2]);
+  }
+  const channelCount = processed.pixels.length / 4 * 3;
+  const result = {
+    meanAbsoluteDifference: difference / channelCount,
+    brightestOnePercentRawLuma: brightestOnePercent(rawComparePixels.pixels),
+    brightestOnePercentPostLuma: brightestOnePercent(processed.pixels)
+  };
+  rawComparePixels = null;
+  return result;
 };
 window.createPostInstance = options => createPost(renderer, scene, camera, options);
 window.measurePostCase = (name, n = 3) => {
