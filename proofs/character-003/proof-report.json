@@ -1,0 +1,136 @@
+{
+  "task": "Character 003 foundation redesign; 2D vector-style concept proofs only, no direction selected",
+  "brief": "docs/character/003-foundation-brief.md",
+  "renderer": "Canvas 2D, flat vector paths, 720x1280",
+  "directions": [
+    {
+      "id": "dot",
+      "title": "Dot — the curious comma"
+    },
+    {
+      "id": "nori",
+      "title": "Nori — the soft hill"
+    },
+    {
+      "id": "zip",
+      "title": "Zip — the bright zigzag"
+    }
+  ],
+  "directFrames": 6,
+  "frames": [
+    {
+      "direction": "dot",
+      "view": "front",
+      "maxMs": 0.2999999998137355,
+      "meanMs": 0.15999999986961483,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 216.2877768726722,
+      "blownPercent": 0.019097222222222224,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "dot",
+      "view": "face",
+      "maxMs": 0.20000000018626451,
+      "meanMs": 0.09999999990686774,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 187.5303593959036,
+      "blownPercent": 0.1605902777777778,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "dot",
+      "view": "silhouette",
+      "maxMs": 0.10000000009313226,
+      "meanMs": 0.02000000001862645,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 199.41252576314614,
+      "blownPercent": 0,
+      "darkPixelPercent": 13.527777777777779
+    },
+    {
+      "direction": "nori",
+      "view": "front",
+      "maxMs": 0.20000000018626451,
+      "meanMs": 0.1,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 216.3678858077323,
+      "blownPercent": 0.016276041666666668,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "nori",
+      "view": "face",
+      "maxMs": 0.19999999972060323,
+      "meanMs": 0.1,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 185.89788230413745,
+      "blownPercent": 0.13509114583333334,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "nori",
+      "view": "silhouette",
+      "maxMs": 0,
+      "meanMs": 0,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 200.72590736951304,
+      "blownPercent": 0,
+      "darkPixelPercent": 12.954535590277779
+    },
+    {
+      "direction": "zip",
+      "view": "front",
+      "maxMs": 0.10000000009313226,
+      "meanMs": 0.0400000000372529,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 216.53267449897444,
+      "blownPercent": 0.018663194444444444,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "zip",
+      "view": "face",
+      "maxMs": 0.20000000018626451,
+      "meanMs": 0.10000000009313226,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 185.92352722009863,
+      "blownPercent": 0.15983072916666666,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "zip",
+      "view": "silhouette",
+      "maxMs": 0.10000000009313226,
+      "meanMs": 0.060000000055879354,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 204.5429418340103,
+      "blownPercent": 0,
+      "darkPixelPercent": 11.206163194444445
+    }
+  ],
+  "gates": {
+    "maxFrameMs": 700,
+    "maxBlownPercent": 12,
+    "silhouetteDarkPixelPercent": [
+      1,
+      28
+    ]
+  },
+  "failures": [],
+  "environment": {
+    "hostname": "e2b.local",
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v22.22.3"
+  }
+}

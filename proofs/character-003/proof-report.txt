@@ -1,0 +1,14 @@
+Character 003 foundation redesign — flat 2D vector-style proof (no selected/final character)
+Six concept frames: full-body front + face close-up for Dot, Nori, and Zip; three extra filled-black silhouette diagnostics.
+All frames are 720x1280. Renderer: browser Canvas 2D, antialiasing, flat paths.
+Environment: e2b.local (linux x64, Node v22.22.3)
+dot front: max=0.30ms mean=0.16ms blown=0.019% luma=216.29/255
+dot face: max=0.20ms mean=0.10ms blown=0.161% luma=187.53/255
+dot silhouette: max=0.10ms mean=0.02ms blown=0.000% luma=199.41/255 black-fill=13.53%
+nori front: max=0.20ms mean=0.10ms blown=0.016% luma=216.37/255
+nori face: max=0.20ms mean=0.10ms blown=0.135% luma=185.90/255
+nori silhouette: max=0.00ms mean=0.00ms blown=0.000% luma=200.73/255 black-fill=12.95%
+zip front: max=0.10ms mean=0.04ms blown=0.019% luma=216.53/255
+zip face: max=0.20ms mean=0.10ms blown=0.160% luma=185.92/255
+zip silhouette: max=0.10ms mean=0.06ms blown=0.000% luma=204.54/255 black-fill=11.21%
+Gate result: PASS
