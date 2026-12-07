@@ -87,6 +87,10 @@ Before porting either scene, produce four inspected 720×1280 proofs of the same
 
 The test suite must measure landmark ratios from geometry/rig data; assert shoulder width > head width, head-height/total-height, long leg and arm lengths, joint centers, fitted shoe bounds, and consistent garment coverage. It must enumerate actual garment meshes and materials, verify the clothing covers every specified body region, and fail if skin-material torso/limb surfaces are exposed. Include automated render metrics at the approved poses: every measured frame ≤700 ms on the user's box and blown pixels ≤12%. Numeric gates are necessary only; the author must also inspect all four proof frames for the adult clothed silhouette, fabric fit, hair profile, and phone-size face before calling the character complete.
 
+### Reproduce locally
+
+From the repository root, install the declared dependencies with `npm install`, then run `npm run test:character`. Install Chromium/Chrome on the target machine and run `npm run proof:character`; if it is not at `/usr/bin/google-chrome`, set `CHROME_PATH` to its executable path. This renders `front.png`, `three-quarter.png`, `side.png`, and `face-close-up.png` into `proofs/character-001/`, and writes a JSON/text report recording the host and measured values. Review the four PNGs at full resolution and the face frame at 360 px display width. The browser render measurements are machine-specific: only a run performed on the owner's box can establish the requested performance and blown-pixel gates.
+
 ## Port order
 
 1. Commit this brief by itself before character implementation.

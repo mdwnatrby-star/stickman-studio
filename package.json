@@ -4,7 +4,9 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "still": "node tools/still.mjs"
+    "still": "node tools/still.mjs",
+    "test:character": "node --test test/character.test.mjs",
+    "proof:character": "node tools/character-proof.mjs"
   },
   "dependencies": {
     "puppeteer-core": "^23.11.1",
