@@ -62,6 +62,7 @@ const gradeShader = {
       vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
       float vignette = smoothstep(0.22, 0.59, length(p)) * uVignette;
       color *= 1.0 - vignette;
+      color *= 1.28;
       gl_FragColor = vec4(max(color, vec3(0.0)), 1.0);
     }
   `
@@ -72,9 +73,9 @@ const dofShader = {
     tDiffuse: { value: null },
     tDepth: { value: null },
     uFocus: { value: 3.0 },
-    uAperture: { value: .12 },
-    uMaxBlur: { value: .018 },
-    uFocusTolerance: { value: .12 },
+    uAperture: { value: .06 },
+    uMaxBlur: { value: .006 },
+    uFocusTolerance: { value: .9 },
     uAspect: { value: 720 / 1280 },
     uNear: { value: .08 },
     uFar: { value: 40.0 }
@@ -174,9 +175,9 @@ class FastDofPass extends Pass {
       toneMapped: false
     });
     this.material.uniforms.tDepth.value = this.depthTarget.texture;
-    this.material.uniforms.uAperture.value = options.aperture ?? .12;
-    this.material.uniforms.uMaxBlur.value = options.maxBlur ?? .018;
-    this.material.uniforms.uFocusTolerance.value = options.focusTolerance ?? .12;
+    this.material.uniforms.uAperture.value = options.aperture ?? .06;
+    this.material.uniforms.uMaxBlur.value = options.maxBlur ?? .006;
+    this.material.uniforms.uFocusTolerance.value = options.focusTolerance ?? .9;
     this.fsQuad = new FullScreenQuad(this.material);
     this._clearColor = new THREE.Color();
     this._viewPoint = new THREE.Vector3();
@@ -243,7 +244,7 @@ export function createPost(renderer, scene, camera, opts = {}) {
     effects.push(dofPass);
   }
   if (opts.bloom !== false) {
-    bloomPass = new UnrealBloomPass(new THREE.Vector2(360, 640), opts.bloomStrength ?? .50, .48, opts.bloomThreshold ?? .90);
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(360, 640), opts.bloomStrength ?? .35, .30, opts.bloomThreshold ?? .95);
     bloomPass.materialHighPassFilter.fragmentShader = `
       uniform sampler2D tDiffuse;
       uniform vec3 defaultColor;
@@ -256,7 +257,7 @@ export function createPost(renderer, scene, camera, opts = {}) {
         float luma = dot(source.rgb, vec3(0.2126, 0.7152, 0.0722));
         float catchlight = smoothstep(luminosityThreshold, luminosityThreshold + smoothWidth, luma);
         float redDominance = max(source.r - max(source.g, source.b), 0.0) / max(source.r, 0.001);
-        float redAccent = smoothstep(0.12, 0.32, source.r) * smoothstep(0.20, 0.48, redDominance);
+        float redAccent = smoothstep(0.55, 0.85, source.r) * smoothstep(0.55, 0.75, redDominance);
         float alpha = max(catchlight, redAccent * 0.9);
         gl_FragColor = mix(vec4(defaultColor, defaultOpacity), source, alpha);
       }

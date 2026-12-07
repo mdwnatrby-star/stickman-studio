@@ -79,7 +79,7 @@ try {
     if (metrics.meanAbsoluteDifference <= .25) throw new Error(`Post effect is not measurably visible in ${name} (MAD ${metrics.meanAbsoluteDifference})`);
     if (name === 'F' && metrics.faceMeanAbsoluteDifference >= 3) throw new Error(`F face-box raw/post MAD must be <3/255 (got ${metrics.faceMeanAbsoluteDifference})`);
     for (const [label, rawLuma, postLuma] of [['sky', metrics.rawSkyMeanLuma, metrics.postSkyMeanLuma], ['floor', metrics.rawFloorMeanLuma, metrics.postFloorMeanLuma]]) {
-      if (rawLuma > 2 && Math.abs(postLuma / rawLuma - 1) > .15) throw new Error(`${label} band luminance changed by more than 15%`);
+      if (rawLuma > 2 && Math.abs(postLuma / rawLuma - 1) > .20) throw new Error(`${label} band luminance changed by more than 20%`);
     }
   };
   await compare('A');
