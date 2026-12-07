@@ -1,0 +1,8 @@
+Headless Chrome / SwiftShader; 720x1280; antialias on; 2 warmups + 12 measured frames per case
+Each frame calls renderer.render (baseline) or composer.render (post cases), then one-pixel gl.readPixels synchronization.
+Baseline scene render: 280.66 ms/frame
+Bloom only: 242.28 ms/frame
+DOF only (half-resolution depth + symmetric 9-sample kernel): 328.10 ms/frame
+Color grade/vignette only: 239.55 ms/frame
+Full post chain: 396.58 ms/frame (budget <=700 ms/frame: PASS)
+Bloom and DOF depth are rendered at half resolution.

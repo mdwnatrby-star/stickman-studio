@@ -26,24 +26,88 @@ try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const port = server.address().port;
   browser = await puppeteer.launch({
-    executablePath: '/usr/bin/google-chrome',
+    executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
     headless: 'new',
     args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
   });
   const page = await browser.newPage({ viewport: { width: 720, height: 1280 }, deviceScaleFactor: 1 });
-  page.on('console', message => { if (message.type() === 'error') console.error('Browser:', message.text()); });
-  page.on('pageerror', error => console.error('Page error:', error.message));
+  const browserErrors = [];
+  page.on('console', message => {
+    if (message.type() === 'error') { browserErrors.push(message.text()); console.error('Browser:', message.text()); }
+  });
+  page.on('pageerror', error => { browserErrors.push(error.message); console.error('Page error:', error.message); });
   await page.goto(`http://127.0.0.1:${port}/test/character.html`, { waitUntil: 'load' });
   await page.waitForFunction('window.ready === true', { timeout: 30000 });
 
-  for (const name of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']) {
+  const shotNames = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  for (const name of shotNames) {
     const width = name === 'G' ? 2160 : 720;
     await page.setViewport({ width, height: 1280, deviceScaleFactor: 1 });
     await page.evaluate(name => window.renderShot(name), name);
     await page.screenshot({ path: path.join(out, `${name}.png`), type: 'png', fullPage: false, captureBeyondViewport: false });
     console.log(`Rendered ${name}.png`);
-    if (name === 'G') await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
   }
+
+  for (const name of shotNames) {
+    await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
+    if (name === 'G') {
+      const dataUrl = await page.evaluate(() => window.renderPostTriptych());
+      fs.writeFileSync(path.join(out, 'post-G.png'), Buffer.from(dataUrl.split(',')[1], 'base64'));
+    } else {
+      await page.evaluate(name => window.renderPostShot(name), name);
+      await page.screenshot({ path: path.join(out, `post-${name}.png`), type: 'png', fullPage: false, captureBeyondViewport: false });
+    }
+    console.log(`Rendered post-${name}.png`);
+  }
+  for (const name of shotNames) {
+    const raw = fs.readFileSync(path.join(out, `${name}.png`));
+    const processed = fs.readFileSync(path.join(out, `post-${name}.png`));
+    if (raw.equals(processed)) throw new Error(`Post-processing did not change ${name}.png`);
+  }
+
+  const compare = async name => {
+    await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
+    await page.evaluate(name => window.renderShot(name), name);
+    await page.evaluate(() => { window.beginPostCompare(); window.beginPixelCompare(); });
+    await page.evaluate(name => window.renderPostShot(name), name);
+    const dataUrl = await page.evaluate(() => window.finishPostCompare());
+    fs.writeFileSync(path.join(out, `post-compare-${name}.png`), Buffer.from(dataUrl.split(',')[1], 'base64'));
+    const faceBox = name === 'F' ? await page.evaluate(() => window.facePixelBounds()) : null;
+    const metrics = await page.evaluate(box => window.finishPixelCompare(box), faceBox);
+    const ratio = (post, raw) => raw ? post / raw : 0;
+    const faceSharpness = metrics.faceSharpness;
+    const faceSharpnessRatio = faceSharpness ? faceSharpness.post / Math.max(faceSharpness.raw, 1e-6) : null;
+    console.log(`${name} raw/post: MAD ${metrics.meanAbsoluteDifference.toFixed(3)} / 255; mean luma ${metrics.rawMeanLuma.toFixed(2)} -> ${metrics.postMeanLuma.toFixed(2)} / 255; sky band ${metrics.rawSkyMeanLuma.toFixed(2)} -> ${metrics.postSkyMeanLuma.toFixed(2)} (${(ratio(metrics.postSkyMeanLuma, metrics.rawSkyMeanLuma) * 100).toFixed(1)}%); floor band ${metrics.rawFloorMeanLuma.toFixed(2)} -> ${metrics.postFloorMeanLuma.toFixed(2)} (${(ratio(metrics.postFloorMeanLuma, metrics.rawFloorMeanLuma) * 100).toFixed(1)}%); brightest 1% ${metrics.brightestOnePercentRawLuma.toFixed(2)} -> ${metrics.brightestOnePercentPostLuma.toFixed(2)} / 255${faceSharpness ? `; face sharpness raw ${faceSharpness.raw.toFixed(3)} -> post ${faceSharpness.post.toFixed(3)} (${(faceSharpnessRatio * 100).toFixed(1)}%)` : ''}`);
+    if (metrics.meanAbsoluteDifference <= .25) throw new Error(`Post effect is not measurably visible in ${name} (MAD ${metrics.meanAbsoluteDifference})`);
+    if (name === 'F' && faceSharpness.post < .9 * faceSharpness.raw) throw new Error(`F face sharpness must be >=90% of raw (raw ${faceSharpness.raw}; post ${faceSharpness.post})`);
+    for (const [label, rawLuma, postLuma, tolerance] of [
+      ['sky', metrics.rawSkyMeanLuma, metrics.postSkyMeanLuma, .35],
+      ['floor', metrics.rawFloorMeanLuma, metrics.postFloorMeanLuma, .20]
+    ]) {
+      if (rawLuma > 2 && Math.abs(postLuma / rawLuma - 1) > tolerance) throw new Error(`${label} band luminance changed by more than ${Math.round(tolerance * 100)}%`);
+    }
+  };
+  await compare('A');
+  await compare('F');
+  if (browserErrors.length) throw new Error(`Browser reported errors:\n${browserErrors.join('\n')}`);
+
+  await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
+  await page.evaluate(() => window.renderShot('F'));
+  const postMeasurements = {};
+  for (const effect of ['baseline', 'bloom', 'dof', 'grade', 'full']) {
+    postMeasurements[effect] = await page.evaluate(name => window.measurePostCase(name, 12), effect);
+  }
+  const postReport =
+    `Headless Chrome / SwiftShader; 720x1280; antialias on; 2 warmups + 12 measured frames per case\n` +
+    `Each frame calls renderer.render (baseline) or composer.render (post cases), then one-pixel gl.readPixels synchronization.\n` +
+    `Baseline scene render: ${postMeasurements.baseline.toFixed(2)} ms/frame\n` +
+    `Bloom only: ${postMeasurements.bloom.toFixed(2)} ms/frame\n` +
+    `DOF only (half-resolution depth + symmetric 9-sample kernel): ${postMeasurements.dof.toFixed(2)} ms/frame\n` +
+    `Color grade/vignette only: ${postMeasurements.grade.toFixed(2)} ms/frame\n` +
+    `Full post chain: ${postMeasurements.full.toFixed(2)} ms/frame (budget <=700 ms/frame: ${postMeasurements.full <= 700 ? 'PASS' : 'FAIL'})\n` +
+    `Bloom and DOF depth are rendered at half resolution.\n`;
+  fs.writeFileSync(path.join(out, 'timing-post.txt'), postReport);
+  console.log(postReport);
 
   await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
   await page.evaluate(() => window.renderOneFrame(0));
