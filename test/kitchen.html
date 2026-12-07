@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Late-night kitchen story stills</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #071114; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { createKitchenScene } from '/src/scene-kitchen.js';
+
+const canvas = document.querySelector('#stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: false });
+renderer.setPixelRatio(1);
+renderer.setSize(720, 1280, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const kitchen = createKitchenScene(renderer, { seed: 241, characterSeed: 17 });
+window.kitchen = kitchen;
+window.renderKitchen = (time) => {
+  kitchen.scene.evaluate(time);
+  const start = performance.now();
+  kitchen.post.render(time);
+  const pixel = new Uint8Array(4);
+  renderer.getContext().readPixels(360, 640, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, pixel);
+  return performance.now() - start;
+};
+window.readKitchenMetrics = () => {
+  const gl = renderer.getContext();
+  const width = renderer.domElement.width, height = renderer.domElement.height;
+  const pixels = new Uint8Array(width * height * 4);
+  gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+  let lumaSum = 0, blown = 0, centralSum = 0, centralCount = 0;
+  const x0 = Math.floor(width * .30), x1 = Math.ceil(width * .70);
+  const y0 = Math.floor(height * .30), y1 = Math.ceil(height * .70);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const index = (y * width + x) * 4;
+    const luma = .2126 * pixels[index] + .7152 * pixels[index + 1] + .0722 * pixels[index + 2];
+    lumaSum += luma;
+    if (luma > 245) blown++;
+    if (x >= x0 && x < x1 && y >= y0 && y < y1) { centralSum += luma; centralCount++; }
+  }
+  const pixelCount = width * height;
+  return { meanLuma: lumaSum / pixelCount, blownPercent: 100 * blown / pixelCount, centralMeanLuma: centralSum / centralCount };
+};
+window.ready = true;
+</script>
+</body>
+</html>
