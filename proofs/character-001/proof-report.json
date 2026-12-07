@@ -12,6 +12,7 @@
     "totalHeight": 1.9700000000000002,
     "headHeight": 0.2549999999999999,
     "headWidth": 0.205,
+    "visibleNeckGap": 0.11150000000000015,
     "shoulderSpan": 0.4,
     "shirtShoulderWidth": 0.3840000033378601,
     "waistWidth": 0.24400000274181366,
@@ -53,7 +54,7 @@
   "allowedSkinMeshCount": 43,
   "skinMeshes": [
     {
-      "name": "short exposed neck above the shirt neckline",
+      "name": "short tapered exposed neck above the shirt neckline",
       "allowedSkin": "neck",
       "garment": null
     },
@@ -276,154 +277,154 @@
     "front": {
       "samples": [
         {
-          "elapsedMs": 389.6000000000058,
-          "meanLuma": 38.79565342512603,
+          "elapsedMs": 396.79999999993015,
+          "meanLuma": 38.87264950933123,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2445746527777778
+          "blackPixelPercent": 0.349609375
         },
         {
-          "elapsedMs": 390.8999999999942,
-          "meanLuma": 38.79565342512603,
+          "elapsedMs": 407.4000000000233,
+          "meanLuma": 38.87264950933123,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2445746527777778
+          "blackPixelPercent": 0.349609375
         },
         {
-          "elapsedMs": 374.79999999998836,
-          "meanLuma": 38.79565342512603,
+          "elapsedMs": 420,
+          "meanLuma": 38.87264950933123,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2445746527777778
+          "blackPixelPercent": 0.349609375
         },
         {
-          "elapsedMs": 390.6000000000058,
-          "meanLuma": 38.79565342512603,
+          "elapsedMs": 449.0999999999767,
+          "meanLuma": 38.87264950933123,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2445746527777778
+          "blackPixelPercent": 0.349609375
         },
         {
-          "elapsedMs": 372.80000000001746,
-          "meanLuma": 38.79565342512603,
+          "elapsedMs": 393.19999999995343,
+          "meanLuma": 38.87264950933123,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2445746527777778
+          "blackPixelPercent": 0.349609375
         }
       ],
-      "meanMs": 383.74000000000234,
-      "maxMs": 390.8999999999942,
+      "meanMs": 413.2999999999767,
+      "maxMs": 449.0999999999767,
       "worstBlownPercent": 0,
-      "minimumMeanLuma": 38.79565342512603
+      "minimumMeanLuma": 38.87264950933123
     },
     "three-quarter": {
       "samples": [
         {
-          "elapsedMs": 370.79999999998836,
-          "meanLuma": 38.291470779298415,
+          "elapsedMs": 366,
+          "meanLuma": 38.37897741385136,
           "blownPercent": 0,
-          "blackPixelPercent": 0.8447265625
+          "blackPixelPercent": 0.9503038194444444
         },
         {
-          "elapsedMs": 367.8999999999942,
-          "meanLuma": 38.291470779298415,
+          "elapsedMs": 382.69999999995343,
+          "meanLuma": 38.37897741385136,
           "blownPercent": 0,
-          "blackPixelPercent": 0.8447265625
+          "blackPixelPercent": 0.9503038194444444
         },
         {
-          "elapsedMs": 368.0999999999767,
-          "meanLuma": 38.291470779298415,
+          "elapsedMs": 382,
+          "meanLuma": 38.37897741385136,
           "blownPercent": 0,
-          "blackPixelPercent": 0.8447265625
+          "blackPixelPercent": 0.9503038194444444
         },
         {
-          "elapsedMs": 375.30000000001746,
-          "meanLuma": 38.291470779298415,
+          "elapsedMs": 375,
+          "meanLuma": 38.37897741385136,
           "blownPercent": 0,
-          "blackPixelPercent": 0.8447265625
+          "blackPixelPercent": 0.9503038194444444
         },
         {
-          "elapsedMs": 368,
-          "meanLuma": 38.291470779298415,
+          "elapsedMs": 377.30000000004657,
+          "meanLuma": 38.37897741385136,
           "blownPercent": 0,
-          "blackPixelPercent": 0.8447265625
+          "blackPixelPercent": 0.9503038194444444
         }
       ],
-      "meanMs": 370.0199999999953,
-      "maxMs": 375.30000000001746,
+      "meanMs": 376.6,
+      "maxMs": 382.69999999995343,
       "worstBlownPercent": 0,
-      "minimumMeanLuma": 38.291470779298415
+      "minimumMeanLuma": 38.37897741385136
     },
     "side": {
       "samples": [
         {
-          "elapsedMs": 368.19999999998254,
-          "meanLuma": 40.62874112579267,
+          "elapsedMs": 378.5999999999767,
+          "meanLuma": 40.7844796409797,
           "blownPercent": 0,
-          "blackPixelPercent": 0.4114583333333333
+          "blackPixelPercent": 0.4200303819444444
         },
         {
-          "elapsedMs": 363,
-          "meanLuma": 40.62874112579267,
+          "elapsedMs": 352.5999999999767,
+          "meanLuma": 40.7844796409797,
           "blownPercent": 0,
-          "blackPixelPercent": 0.4114583333333333
+          "blackPixelPercent": 0.4200303819444444
         },
         {
-          "elapsedMs": 367.6000000000058,
-          "meanLuma": 40.62874112579267,
+          "elapsedMs": 350.5,
+          "meanLuma": 40.7844796409797,
           "blownPercent": 0,
-          "blackPixelPercent": 0.4114583333333333
+          "blackPixelPercent": 0.4200303819444444
         },
         {
-          "elapsedMs": 370.20000000001164,
-          "meanLuma": 40.62874112579267,
+          "elapsedMs": 360.5999999999767,
+          "meanLuma": 40.7844796409797,
           "blownPercent": 0,
-          "blackPixelPercent": 0.4114583333333333
+          "blackPixelPercent": 0.4200303819444444
         },
         {
-          "elapsedMs": 370.0999999999767,
-          "meanLuma": 40.62874112579267,
+          "elapsedMs": 367.9000000000233,
+          "meanLuma": 40.7844796409797,
           "blownPercent": 0,
-          "blackPixelPercent": 0.4114583333333333
+          "blackPixelPercent": 0.4200303819444444
         }
       ],
-      "meanMs": 367.81999999999533,
-      "maxMs": 370.20000000001164,
+      "meanMs": 362.0399999999907,
+      "maxMs": 378.5999999999767,
       "worstBlownPercent": 0,
-      "minimumMeanLuma": 40.62874112579267
+      "minimumMeanLuma": 40.7844796409797
     },
     "face-close-up": {
       "samples": [
         {
-          "elapsedMs": 340.19999999998254,
-          "meanLuma": 51.51053992986651,
+          "elapsedMs": 367.4000000000233,
+          "meanLuma": 55.95027508090323,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2064887152777778
+          "blackPixelPercent": 0.2956814236111111
         },
         {
-          "elapsedMs": 335.8999999999942,
-          "meanLuma": 51.51053992986651,
+          "elapsedMs": 333.0999999999767,
+          "meanLuma": 55.95027508090323,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2064887152777778
+          "blackPixelPercent": 0.2956814236111111
         },
         {
-          "elapsedMs": 362.20000000001164,
-          "meanLuma": 51.51053992986651,
+          "elapsedMs": 320.4000000000233,
+          "meanLuma": 55.95027508090323,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2064887152777778
+          "blackPixelPercent": 0.2956814236111111
         },
         {
-          "elapsedMs": 359.3999999999942,
-          "meanLuma": 51.51053992986651,
+          "elapsedMs": 324.69999999995343,
+          "meanLuma": 55.95027508090323,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2064887152777778
+          "blackPixelPercent": 0.2956814236111111
         },
         {
-          "elapsedMs": 345.3999999999942,
-          "meanLuma": 51.51053992986651,
+          "elapsedMs": 321.5,
+          "meanLuma": 55.95027508090323,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2064887152777778
+          "blackPixelPercent": 0.2956814236111111
         }
       ],
-      "meanMs": 348.61999999999534,
-      "maxMs": 362.20000000001164,
+      "meanMs": 333.41999999999535,
+      "maxMs": 367.4000000000233,
       "worstBlownPercent": 0,
-      "minimumMeanLuma": 51.51053992986651
+      "minimumMeanLuma": 55.95027508090323
     }
   },
   "failures": []

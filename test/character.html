@@ -48,7 +48,7 @@ const postPipeline = createPost(renderer, scene, camera);
 function setCamera(kind) {
   if (kind === 'front') camera.position.set(0, 1.92, 5.45);
   else if (kind === 'side') camera.position.set(5.45, 1.92, .08);
-  else if (kind === 'face') { camera.fov = 24; camera.position.set(0, 1.83, 1.52); target.set(0, 1.83, 0); camera.lookAt(target); camera.updateProjectionMatrix(); return; }
+  else if (kind === 'face') { camera.fov = 24; camera.position.set(0, 1.80, 1.52); target.set(0, 1.80, 0); camera.lookAt(target); camera.updateProjectionMatrix(); return; }
   else camera.position.set(1.50, 1.92, 5.25);
   camera.fov = 32; target.set(0, 1.30, 0); camera.lookAt(target); camera.updateProjectionMatrix();
 }
@@ -58,7 +58,7 @@ function drawView(x, w, view, pose, expression, t, lookAt, postMode = false) {
   character.evaluate(t, { pose, expression, lookAt });
   if (postMode) {
     character.root.updateMatrixWorld(true);
-    postPipeline.setFocus(character.root.localToWorld(new THREE.Vector3(0, 1.83, .10)));
+    postPipeline.setFocus(character.root.localToWorld(new THREE.Vector3(0, 1.80, .10)));
     postPipeline.render(t);
   } else {
     renderer.render(scene, camera);
@@ -227,7 +227,7 @@ window.measurePostCase = (name, n = 12) => {
   const post = name === 'baseline' ? null : createPost(renderer, scene, camera, settings);
   if (post) {
     character.root.updateMatrixWorld(true);
-    post.setFocus(character.root.localToWorld(new THREE.Vector3(0, 1.83, .10)));
+    post.setFocus(character.root.localToWorld(new THREE.Vector3(0, 1.80, .10)));
   }
   const gl = renderer.getContext();
   const pixel = new Uint8Array(4);
@@ -260,7 +260,7 @@ window.renderCharacterProof = name => {
     front: { position: [0, 1.02, 5.20], target: [0, 1.00, 0], yaw: 0, fov: 27 },
     'three-quarter': { position: [0, 1.02, 5.20], target: [0, 1.00, 0], yaw: .38, fov: 27 },
     side: { position: [5.20, 1.02, 0], target: [0, 1.00, 0], yaw: 0, fov: 27 },
-    'face-close-up': { position: [0, 1.83, 1.52], target: [0, 1.83, 0], yaw: 0, fov: 24 }
+    'face-close-up': { position: [0, 1.80, 1.52], target: [0, 1.80, 0], yaw: 0, fov: 24 }
   };
   const view = views[name];
   if (!view) throw new Error(`Unknown character proof view: ${name}`);
@@ -275,7 +275,7 @@ window.renderCharacterProof = name => {
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld(true);
   character.root.updateMatrixWorld(true);
-  postPipeline.setFocus(character.root.localToWorld(new THREE.Vector3(0, name === 'face-close-up' ? 1.83 : 1.15, name === 'face-close-up' ? .08 : 0)));
+  postPipeline.setFocus(character.root.localToWorld(new THREE.Vector3(0, name === 'face-close-up' ? 1.80 : 1.15, name === 'face-close-up' ? .08 : 0)));
   postPipeline.setDofEnabled(false);
   postPipeline.render(0);
   return true;

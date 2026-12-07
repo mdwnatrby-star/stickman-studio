@@ -256,12 +256,12 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
   // Hem, collar, button placket, shoulder seams, and low-relief waist folds are sewn into the garment silhouette.
   const hem = garmentMesh(new THREE.TorusGeometry(.132, .006, 6, 48), materials.shirtStitch, rig, 'shirt hem seam', 'shirt', 'hem');
   hem.position.set(0, .900, 0); hem.scale.z = .76;
-  const collarProfile = [[.155, -.080], [.146, -.053], [.122, -.023], [.095, .007], [.074, .037], [.062, .070], [.060, .075], [.059, .056]]
+  const collarProfile = [[.105, -.038], [.098, -.027], [.085, -.010], [.072, .010], [.061, .028], [.059, .038], [.058, .020]]
     .map(([radius, y]) => new THREE.Vector2(radius, y));
-  const collarStand = garmentMesh(new THREE.LatheGeometry(collarProfile, 40), materials.shirt, rig, 'integrated shirt shoulder-to-neckline transition', 'shirt', 'collar');
-  collarStand.position.set(0, 1.565, 0); collarStand.scale.z = .76;
-  const collarRing = garmentMesh(new THREE.TorusGeometry(.060, .0025, 6, 40), materials.shirtStitch, rig, 'fine crew neckline seam', 'shirt', 'collar');
-  collarRing.rotation.x = Math.PI / 2; collarRing.position.set(0, 1.64, 0); collarRing.scale.z = .76;
+  const collarStand = garmentMesh(new THREE.LatheGeometry(collarProfile, 40), materials.shirt, rig, 'shaped shirt collar and shoulder seam', 'shirt', 'collar');
+  collarStand.position.set(0, 1.523, 0); collarStand.scale.z = .82;
+  const collarRing = garmentMesh(new THREE.TorusGeometry(.059, .003, 6, 40), materials.shirtStitch, rig, 'fine fitted neckline seam', 'shirt', 'collar');
+  collarRing.rotation.x = Math.PI / 2; collarRing.position.set(0, 1.561, 0); collarRing.scale.z = .82;
   const placket = garmentMesh(new THREE.BoxGeometry(.012, .16, .007), materials.shirtStitch, rig, 'stitched shirt placket', 'shirt', 'placket');
   placket.position.set(0, 1.355, .123);
   for (const y of [1.405, 1.355, 1.305]) {
@@ -277,9 +277,9 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
   }
 
   // Fitted waistband and shaped seat; the shirt hem overlaps them so no skin body is exposed.
-  const trouserWaist = garmentMesh(new THREE.CylinderGeometry(.138, .145, .135, 48, 1), materials.trousers, rig, 'continuous trouser waistband', 'trousers', 'waistband');
+  const trouserWaist = garmentMesh(new THREE.CylinderGeometry(.138, .145, .065, 48, 1), materials.trousers, rig, 'continuous trouser waistband', 'trousers', 'waistband');
   trouserWaist.scale.z = .78; trouserWaist.position.set(0, .865, 0);
-  const seatGeometry = new THREE.LatheGeometry([[0, -.020], [.045, -.020], [.073, -.006], [.096, .025], [.112, .060], [.135, .100], [.130, .14], [0, .14]].map(([radius, y]) => new THREE.Vector2(radius, y)), 48);
+  const seatGeometry = new THREE.LatheGeometry([[0, -.025], [.018, -.018], [.038, -.006], [.075, .012], [.102, .040], [.135, .100], [.130, .14], [0, .14]].map(([radius, y]) => new THREE.Vector2(radius, y)), 48);
   seatGeometry.scale(1, 1, .78);
   const seat = garmentMesh(seatGeometry, materials.trousers, rig, 'shaped trouser seat', 'trousers', 'seat');
   seat.position.set(0, .795, -.004);
@@ -291,11 +291,11 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
   }
 
   // Small exposed neck transitions from collar to jaw; no bare torso/limb skin meshes are created.
-  const neck = makeMesh(new THREE.CylinderGeometry(.052, .055, .16, 24), materials.skin, rig, 'short exposed neck above the shirt neckline', { exposedSkin: true, allowedSkin: 'neck' });
-  neck.position.set(0, 1.663, 0); neck.scale.z = .82; parts.exposedSkin.push(neck);
+  const neck = makeMesh(new THREE.CylinderGeometry(.038, .046, .18, 24), materials.skin, rig, 'short tapered exposed neck above the shirt neckline', { exposedSkin: true, allowedSkin: 'neck' });
+  neck.position.set(0, 1.65, 0); neck.scale.z = .82; parts.exposedSkin.push(neck);
 
   // Compact adult head; skin is restricted to face and ears. The swept side-part breaks the bald circle in profile.
-  const headPivot = new THREE.Group(); headPivot.name = 'small adult head pivot'; headPivot.position.set(0, 1.83, 0); rig.add(headPivot);
+  const headPivot = new THREE.Group(); headPivot.name = 'small adult head pivot'; headPivot.position.set(0, 1.80, 0); rig.add(headPivot);
   const head = sphere(headPivot, 'matte face and head', materials.skin, [.1025, .1275, .095], [0, 0, 0], { exposedSkin: true, allowedSkin: 'face' });
   parts.exposedSkin.push(head);
   for (const side of [-1, 1]) {
@@ -319,8 +319,8 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
   hairCapGeometry.setAttribute('uv', new THREE.Float32BufferAttribute(hairUvs, 2));
   hairCapGeometry.setIndex(hairIndices); hairCapGeometry.computeVertexNormals();
   const hairCap = garmentMesh(hairCapGeometry, materials.hair, headPivot, 'fitted swept side-part hair cap', 'hair', 'cap');
-  hairCap.scale.set(.108, .120, .101); hairCap.position.set(0, .020, -.004);
-  for (const [index, spec] of [[2, [-.085, .060, .007, .013, .030, .021, -.35]], [3, [.085, .060, .007, .013, .029, .021, .30]]]) {
+  hairCap.scale.set(.108, .120, .101); hairCap.position.set(0, .050, -.004);
+  for (const [index, spec] of [[2, [-.085, .090, .007, .013, .030, .021, -.35]], [3, [.085, .090, .007, .013, .029, .021, .30]]]) {
     const [x, y, z, sx, sy, sz, rz] = spec;
     const lock = sphere(headPivot, `sculpted side-part hair lock ${index + 1}`, materials.hairHighlight, [sx, sy, sz], [x, y, z], { garment: 'hair', garmentPart: 'lock' });
     lock.rotation.z = rz; parts.garments.hair.push(lock);
@@ -328,11 +328,11 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
   // Low-contrast sculpted strands, flush to the swept top.
   for (let strand = 0; strand < 3; strand++) {
     const x = -.050 + strand * .036;
-    const curve = new THREE.CatmullRomCurve3([V(x, .112, .047), V(x + .015, .124, .041), V(x + .034, .117, .023)]);
+    const curve = new THREE.CatmullRomCurve3([V(x, .142, .047), V(x + .015, .154, .041), V(x + .034, .147, .023)]);
     const line = garmentMesh(new THREE.TubeGeometry(curve, 12, .0015, 5, false), materials.hairHighlight, headPivot, `hair strand ridge ${strand + 1}`, 'hair', 'strand');
     line.castShadow = false;
   }
-  const partCurve = new THREE.CatmullRomCurve3([V(.015, .063, .091), V(.005, .095, .078), V(-.006, .130, .048), V(-.012, .115, -.055)]);
+  const partCurve = new THREE.CatmullRomCurve3([V(.015, .093, .091), V(.005, .125, .078), V(-.006, .160, .048), V(-.012, .145, -.055)]);
   const partLine = garmentMesh(new THREE.TubeGeometry(partCurve, 22, .0024, 6, false), materials.hairHighlight, headPivot, 'defined swept side-part groove', 'hair', 'part-line');
   partLine.castShadow = false;
 
@@ -344,13 +344,13 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
   for (const side of [-1, 1]) {
     const eyeRoot = new THREE.Group(); eyeRoot.name = side < 0 ? 'left eye assembly' : 'right eye assembly';
     eyeRoot.position.set(side * .050, .006, .077); headPivot.add(eyeRoot); eyeRoots.push(eyeRoot);
-    const white = sphere(eyeRoot, 'ivory eye white', materials.eyeWhite, [.022, .030, .013], [0, 0, .005], { facialFeature: 'eye' });
-    const iris = sphere(eyeRoot, 'teal iris', materials.iris, [.013, .017, .007], [0, -.002, .016], { facialFeature: 'iris' });
-    const pupil = sphere(eyeRoot, 'charcoal pupil', materials.pupil, [.006, .010, .004], [0, -.002, .023], { facialFeature: 'pupil' });
-    const glint = sphere(eyeRoot, 'small eye catchlight', materials.eyeWhite, [.003, .004, .0015], [-.003, .006, .028], { facialFeature: 'catchlight' });
+    const white = sphere(eyeRoot, 'ivory eye white', materials.eyeWhite, [.020, .026, .013], [0, 0, .005], { facialFeature: 'eye' });
+    const iris = sphere(eyeRoot, 'teal iris', materials.iris, [.011, .014, .007], [0, -.002, .016], { facialFeature: 'iris' });
+    const pupil = sphere(eyeRoot, 'charcoal pupil', materials.pupil, [.0055, .008, .004], [0, -.002, .023], { facialFeature: 'pupil' });
+    const glint = sphere(eyeRoot, 'small eye catchlight', materials.eyeWhite, [.0025, .0035, .0015], [-.003, .006, .028], { facialFeature: 'catchlight' });
     eyeWhiteMeshes.push(white); irisMeshes.push(iris, pupil, glint); parts.eyes.push(white, iris, pupil, glint);
     const browPoints = [V(side * .078, .052, .055), V(side * .048, .064, .073), V(side * .018, .057, .090)];
-    const brow = makeMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(browPoints), 12, .0052, 7, false), materials.brow, headPivot, side < 0 ? 'left expressive brow' : 'right expressive brow', { facialFeature: 'brow' });
+    const brow = makeMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(browPoints), 12, .0041, 7, false), materials.brow, headPivot, side < 0 ? 'left expressive brow' : 'right expressive brow', { facialFeature: 'brow' });
     browObjects.push(brow); parts.brows.push(brow);
   }
   const nose = sphere(headPivot, 'subtle shaped nose tip', materials.skin, [.010, .016, .012], [0, -.014, .094], { exposedSkin: true, allowedSkin: 'face-detail' });
@@ -516,7 +516,7 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
     for (let index = 0; index < eyeRoots.length; index++) {
       const side = index === 0 ? -1 : 1;
       const blink = (state.blinkTimes ?? []).some(value => Math.abs(value - t) < .045);
-      eyeWhiteMeshes[index].scale.y = .036 * (blink ? .10 : clamp(expression.eye ?? 1, .68, 1.1));
+      eyeWhiteMeshes[index].scale.y = .030 * (blink ? .10 : clamp(expression.eye ?? 1, .68, 1.1));
       const iris = irisMeshes[index * 3];
       if (state.lookAt?.isVector3) {
         root.updateMatrixWorld(true);
@@ -567,6 +567,7 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
     totalHeight: fullBounds.max.y - Math.min(0, fullBounds.min.y),
     headHeight: headBounds.max.y - headBounds.min.y,
     headWidth: headBounds.max.x - headBounds.min.x,
+    visibleNeckGap: headBounds.min.y - collarRing.position.y,
     shoulderSpan: shoulderPoints[1].x - shoulderPoints[0].x,
     shirtShoulderWidth: torsoWidthAt(1.45),
     waistWidth: torsoWidthAt(1.075),

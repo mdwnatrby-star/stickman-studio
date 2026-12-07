@@ -18,6 +18,7 @@ test('adult proportions are measured from the actual head, shirt, limb, and shoe
   const headBounds = bounds(face);
   assert.ok(Math.abs(headBounds.getSize(new THREE.Vector3()).y - .255) < .002);
   assert.ok(Math.abs(headBounds.getSize(new THREE.Vector3()).x - .205) < .002);
+  assert.ok(Math.abs(measured.visibleNeckGap - .105) <= .02, `collar-to-jaw gap ${measured.visibleNeckGap.toFixed(3)}m`);
   assert.ok(Math.abs(measured.totalHeight - 2) < .03, `body height ${measured.totalHeight.toFixed(3)}m`);
   assert.ok(measured.headWidth < measured.shoulderSpan * .60, 'head must stay distinctly narrower than shoulders');
   assert.ok(Math.abs(measured.shoulderSpan - .40) < .002);
@@ -43,7 +44,9 @@ test('shirt, trousers, and shoes are fitted opaque garments with fabric response
 
   const shirtBody = shirt.find(object => object.name === 'tailored shirt torso');
   const pantsSeat = trousers.find(object => object.name === 'shaped trouser seat');
+  const waistband = trousers.find(object => object.name === 'continuous trouser waistband');
   const shoeUpper = shoes.find(object => object.name === 'fitted leather shoe upper');
+  assert.ok(bounds(waistband).getSize(new THREE.Vector3()).y < .08, 'waistband should be a fitted narrow band, not a shorts-like pelvis block');
   for (const garment of [shirtBody, pantsSeat, shoeUpper]) {
     assert.ok(garment?.isMesh && garment.geometry.attributes.position.count > 50);
     assert.ok(garment.material.isMeshStandardMaterial);
