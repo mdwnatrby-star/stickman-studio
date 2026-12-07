@@ -287,7 +287,7 @@ window.inspectCharacterBuild = () => {
   character.root.traverse(object => {
     if (!object.isMesh) return;
     if (object.material?.name === 'exposed-skin-only') skinMeshes.push({ name: object.name, allowedSkin: object.userData.allowedSkin ?? null, garment: object.userData.garment ?? null });
-    if (object.userData.garment) garmentMeshes.push({ name: object.name, garment: object.userData.garment, part: object.userData.garmentPart ?? null, roughness: object.material?.roughness ?? null, metalness: object.material?.metalness ?? null, bump: Boolean(object.material?.bumpMap) });
+    if (object.userData.garment) garmentMeshes.push({ name: object.name, garment: object.userData.garment, part: object.userData.garmentPart ?? null, geometryType: object.geometry?.type ?? null, roughness: object.material?.roughness ?? null, metalness: object.material?.metalness ?? null, bump: Boolean(object.material?.bumpMap) });
   });
   const head = character.parts.exposedSkin.find(mesh => mesh.userData.allowedSkin === 'face');
   const headBounds = new THREE.Box3().setFromObject(head);

@@ -14,12 +14,12 @@ export const CHARACTER_DESIGN = Object.freeze({
   waistWidth: .245,
   hipWidth: .285,
   shoulderY: 1.48,
-  shirtHemY: .89,
+  shirtHemY: .835,
   hipY: .905,
   kneeY: .455,
   ankleY: .020,
-  upperArmLength: .515,
-  forearmLength: .475,
+  upperArmLength: .395,
+  forearmLength: .365,
   upperLegLength: .435,
   lowerLegLength: .465,
   palmLength: .105,
@@ -102,20 +102,6 @@ function segment(object, start, end) {
 }
 function makeSegment(parent, name, geometry, material, garment, part) {
   return makeMesh(geometry, material, parent, name, { garment, garmentPart: part, covers: part });
-}
-function createFabricCreases(parent, colorMaterial, prefix, y, z, spread = .045) {
-  const group = new THREE.Group();
-  group.name = `${prefix} soft fold group`;
-  group.position.set(0, y, z);
-  parent.add(group);
-  for (let index = 0; index < 3; index++) {
-    const x = (index - 1) * spread * .58;
-    const points = [V(x - spread * .48, -.018, 0), V(x, 0, .001), V(x + spread * .48, .018, 0)];
-    const curve = new THREE.CatmullRomCurve3(points);
-    const fold = makeMesh(new THREE.TubeGeometry(curve, 8, .0015, 5, false), colorMaterial, group, `${prefix} woven fold ${index + 1}`, { garment: prefix.includes('trouser') ? 'trousers' : 'shirt', detail: 'fold' });
-    fold.castShadow = false;
-  }
-  return group;
 }
 function shapeTriangle(parent, name, material, points, labels = {}) {
   const shape = new THREE.Shape();
@@ -217,11 +203,9 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
   const materials = {
     skin: skinMaterial(body),
     shirt: cloth('shirt-fabric-ink-teal', 0x17343a),
-    shirtFold: standard(0x24454a, 'shirt-fold-shading', .92),
     shirtStitch: standard(0x47716f, 'shirt-seam-thread', .9),
     collar: cloth('shirt-collar-fabric', 0x285058),
     trousers: cloth('trouser-fabric-charcoal', 0x30373a),
-    trouserFold: standard(0x41494a, 'trouser-fold-shading', .94),
     trouserSeam: standard(0x59605e, 'trouser-seam-thread', .92),
     hair: standard(0x302722, 'espresso-graphite-hair', .78),
     hairHighlight: standard(0x49382e, 'hair-strand-highlight', .80),
@@ -245,50 +229,40 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
 
   // One fitted shirt torso, with a tapered waist and an overlap at the waistband.
   const shirtProfile = [
-    [0, -.300], [.105, -.300], [.132, -.282], [.132, -.235], [.122, -.11], [.128, -.01],
+    [0, -.350], [.132, -.350], [.132, -.332], [.132, -.285], [.122, -.16], [.125, -.11], [.128, -.06],
     [.148, .105], [.170, .205], [.192, .268], [.187, .289], [.145, .300], [.105, .300], [0, .300]
   ].map(([radius, y]) => new THREE.Vector2(radius, y));
-  const shirtTorsoGeometry = new THREE.LatheGeometry(shirtProfile, 56);
+  const shirtTorsoGeometry = new THREE.LatheGeometry(shirtProfile, 256);
   shirtTorsoGeometry.scale(1, 1, .76);
   shirtTorsoGeometry.computeVertexNormals();
   const shirtTorso = garmentMesh(shirtTorsoGeometry, materials.shirt, rig, 'tailored shirt torso', 'shirt', 'torso');
-  shirtTorso.position.y = 1.185;
-  // Hem, collar, button placket, shoulder seams, and low-relief waist folds are sewn into the garment silhouette.
-  const hem = garmentMesh(new THREE.TorusGeometry(.132, .006, 6, 48), materials.shirtStitch, rig, 'shirt hem seam', 'shirt', 'hem');
-  hem.position.set(0, .900, 0); hem.scale.z = .76;
-  const collarProfile = [[.105, -.038], [.098, -.027], [.085, -.010], [.072, .010], [.061, .028], [.059, .038], [.058, .020]]
+  shirtTorso.position.y = 1.185; shirtTorso.material.bumpScale = 0; shirtTorso.castShadow = false; shirtTorso.receiveShadow = false;
+  // Raised collar, shirt placket, and a continuous fitted hem binding finish the shirt.
+  const hem = garmentMesh(new THREE.CylinderGeometry(.134, .134, .030, 256, 1), materials.shirt, rig, 'continuous fitted shirt hem binding', 'shirt', 'hem');
+  hem.scale.z = .76; hem.position.y = .850; hem.castShadow = false; hem.receiveShadow = false;
+  const collarProfile = [[.095, -.070], [.079, -.047], [.064, -.018], [.059, .008], [.059, .070], [.058, .050]]
     .map(([radius, y]) => new THREE.Vector2(radius, y));
-  const collarStand = garmentMesh(new THREE.LatheGeometry(collarProfile, 40), materials.shirt, rig, 'shaped shirt collar and shoulder seam', 'shirt', 'collar');
-  collarStand.position.set(0, 1.523, 0); collarStand.scale.z = .82;
-  const collarRing = garmentMesh(new THREE.TorusGeometry(.059, .003, 6, 40), materials.shirtStitch, rig, 'fine fitted neckline seam', 'shirt', 'collar');
-  collarRing.rotation.x = Math.PI / 2; collarRing.position.set(0, 1.561, 0); collarRing.scale.z = .82;
+  const collarStand = garmentMesh(new THREE.LatheGeometry(collarProfile, 40), materials.shirt, rig, 'raised narrow shirt neckline collar', 'shirt', 'collar');
+  collarStand.position.set(0, 1.555, 0); collarStand.scale.z = .82;
+  const collarRing = garmentMesh(new THREE.TorusGeometry(.060, .003, 6, 40), materials.shirtStitch, rig, 'fine fitted neckline seam', 'shirt', 'collar');
+  collarRing.rotation.x = Math.PI / 2; collarRing.position.set(0, 1.625, 0); collarRing.scale.y = .82;
   const placket = garmentMesh(new THREE.BoxGeometry(.012, .16, .007), materials.shirtStitch, rig, 'stitched shirt placket', 'shirt', 'placket');
   placket.position.set(0, 1.355, .123);
   for (const y of [1.405, 1.355, 1.305]) {
     const button = garmentMesh(new THREE.SphereGeometry(.008, 10, 8), materials.button, rig, 'small shirt button', 'shirt', 'button');
     button.position.set(0, y, .131); button.scale.z = .42;
   }
-  const waistFoldMaterial = materials.shirtFold;
-  for (let index = 0; index < 3; index++) {
-    const y = .97 + index * .045;
-    const points = [V(-.080, y, .106), V(-.035, y - .012, .124), V(.015, y - .004, .126), V(.072, y + .012, .11)];
-    const fold = garmentMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 14, .002, 5, false), waistFoldMaterial, rig, `shirt waist fold ${index + 1}`, 'shirt', 'fold');
-    fold.castShadow = false;
-  }
-
   // Fitted waistband and shaped seat; the shirt hem overlaps them so no skin body is exposed.
-  const trouserWaist = garmentMesh(new THREE.CylinderGeometry(.138, .145, .065, 48, 1), materials.trousers, rig, 'continuous trouser waistband', 'trousers', 'waistband');
-  trouserWaist.scale.z = .78; trouserWaist.position.set(0, .865, 0);
-  const seatGeometry = new THREE.LatheGeometry([[0, -.025], [.018, -.018], [.038, -.006], [.075, .012], [.102, .040], [.135, .100], [.130, .14], [0, .14]].map(([radius, y]) => new THREE.Vector2(radius, y)), 48);
+  const trouserWaist = garmentMesh(new THREE.CylinderGeometry(.110, .115, .078, 256, 1), materials.trousers, rig, 'continuous trouser waistband', 'trousers', 'waistband');
+  trouserWaist.scale.z = .72; trouserWaist.position.set(0, .8485, 0); trouserWaist.castShadow = false; trouserWaist.receiveShadow = false;
+  const seatGeometry = new THREE.LatheGeometry([[.085, -.025], [.085, -.018], [.090, -.006], [.100, .012], [.115, .040], [0, .040]].map(([radius, y]) => new THREE.Vector2(radius, y)), 48);
   seatGeometry.scale(1, 1, .78);
-  const seat = garmentMesh(seatGeometry, materials.trousers, rig, 'shaped trouser seat', 'trousers', 'seat');
-  seat.position.set(0, .795, -.004);
-  const fly = garmentMesh(new THREE.BoxGeometry(.006, .11, .004), materials.trouserSeam, rig, 'subtle trouser fly seam', 'trousers', 'seam');
-  fly.position.set(0, .835, .112); fly.castShadow = false;
-  for (const side of [-1, 1]) {
-    const pocket = garmentMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(side * .035, .88, .105), V(side * .075, .86, .09), V(side * .10, .82, .068)]), 10, .0018, 5, false), materials.trouserSeam, rig, 'short curved trouser pocket seam', 'trousers', 'seam');
-    pocket.castShadow = false;
-  }
+  const seat = garmentMesh(seatGeometry, materials.trousers.clone(), rig, 'shaped trouser seat', 'trousers', 'seat');
+  seat.material.color.multiplyScalar(.72);
+  seat.position.set(0, .795, -.004); seat.castShadow = false; seat.receiveShadow = false;
+  const flyCurve = new THREE.CatmullRomCurve3([V(0, .833, .090), V(0, .817, .084), V(0, .800, .077), V(0, .783, .070)]);
+  const fly = garmentMesh(new THREE.TubeGeometry(flyCurve, 16, .0015, 5, false), materials.trouserSeam, rig, 'curved trouser fly seam', 'trousers', 'seam');
+  fly.castShadow = false;
 
   // Small exposed neck transitions from collar to jaw; no bare torso/limb skin meshes are created.
   const neck = makeMesh(new THREE.CylinderGeometry(.038, .046, .18, 24), materials.skin, rig, 'short tapered exposed neck above the shirt neckline', { exposedSkin: true, allowedSkin: 'neck' });
@@ -368,8 +342,6 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
     hips: [V(-.1425, CHARACTER_DESIGN.hipY, 0), V(.1425, CHARACTER_DESIGN.hipY, 0)],
     elbows, wrists, knees, ankles, head: headPivot, shirtTorso
   };
-  const shirtFoldMats = [materials.shirtFold, materials.shirtStitch, materials.shirtFold];
-  const trouserFoldMats = [materials.trouserFold, materials.trouserSeam, materials.trouserFold];
   for (let sideIndex = 0; sideIndex < 2; sideIndex++) {
     const side = sideIndex === 0 ? -1 : 1;
     const elbow = new THREE.Group(); elbow.name = side < 0 ? 'left elbow pivot inside sleeve' : 'right elbow pivot inside sleeve'; rig.add(elbow); elbows.push(elbow);
@@ -378,10 +350,6 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
     const lowerSleeve = makeSegment(rig, side < 0 ? 'left fitted forearm sleeve' : 'right fitted forearm sleeve', new THREE.CylinderGeometry(.041, .030, 1, 24, 1), materials.shirt, 'shirt', 'forearm-sleeve');
     armUpper.push(upperSleeve); armLower.push(lowerSleeve);
     parts.garments.shirt.push(upperSleeve, lowerSleeve);
-    for (let fold = 0; fold < 3; fold++) {
-      createFabricCreases(upperSleeve, shirtFoldMats[fold], `shirt elbow fold upper ${sideIndex}-${fold}`, -.34 - fold * .045, .041, .040);
-      createFabricCreases(lowerSleeve, shirtFoldMats[fold], `shirt elbow fold lower ${sideIndex}-${fold}`, .34 + fold * .035, .031, .034);
-    }
     const cuff = garmentMesh(new THREE.CylinderGeometry(.035, .034, .045, 24), materials.collar, rig, side < 0 ? 'left narrow shirt cuff' : 'right narrow shirt cuff', 'shirt', 'cuff');
     cuff.userData.side = sideIndex;
 
@@ -421,10 +389,6 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
     const lowerTrouser = makeSegment(rig, side < 0 ? 'left tapered trouser calf' : 'right tapered trouser calf', new THREE.CylinderGeometry(.049, .032, 1, 24, 1), materials.trousers, 'trousers', 'calf');
     legUpper.push(upperTrouser); legLower.push(lowerTrouser);
     parts.garments.trousers.push(upperTrouser, lowerTrouser);
-    for (let fold = 0; fold < 3; fold++) {
-      createFabricCreases(upperTrouser, trouserFoldMats[fold], `trouser knee fold upper ${sideIndex}-${fold}`, -.36 - fold * .04, .050, .050);
-      createFabricCreases(lowerTrouser, trouserFoldMats[fold], `trouser knee fold lower ${sideIndex}-${fold}`, .35 + fold * .035, .038, .040);
-    }
     const hemCuff = garmentMesh(new THREE.CylinderGeometry(.036, .035, .035, 24), materials.trouserSeam, rig, side < 0 ? 'left trouser hem' : 'right trouser hem', 'trousers', 'hem');
     hemCuff.userData.side = sideIndex;
 
@@ -554,6 +518,7 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
   const fullBounds = new THREE.Box3().setFromObject(root);
   const headBounds = new THREE.Box3().setFromObject(head);
   const torsoBounds = new THREE.Box3().setFromObject(shirtTorso);
+  const waistbandBounds = new THREE.Box3().setFromObject(trouserWaist);
   const torsoLocal = shirtTorso.geometry.attributes.position;
   const torsoWidthAt = worldY => {
     const localY = worldY - shirtTorso.position.y;
@@ -569,11 +534,13 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
     headWidth: headBounds.max.x - headBounds.min.x,
     visibleNeckGap: headBounds.min.y - collarRing.position.y,
     shoulderSpan: shoulderPoints[1].x - shoulderPoints[0].x,
+    wristY: wrists[0].position.y,
+    shirtHemY: torsoBounds.min.y,
+    shirtShoulderToHemLength: CHARACTER_DESIGN.shoulderY - torsoBounds.min.y,
+    shirtWaistbandOverlap: Math.min(torsoBounds.max.y, waistbandBounds.max.y) - Math.max(torsoBounds.min.y, waistbandBounds.min.y),
     shirtShoulderWidth: torsoWidthAt(1.45),
     waistWidth: torsoWidthAt(1.075),
-    hipWidth: Math.max(...parts.garments.trousers.filter(object => object.userData.garmentPart === 'seat').map(object => {
-      const bounds = new THREE.Box3().setFromObject(object); return bounds.max.x - bounds.min.x;
-    }))
+    hipWidth: Math.max(...legUpper.map(object => object.getWorldPosition(V()).x)) - Math.min(...legUpper.map(object => object.getWorldPosition(V()).x))
   };
   root.userData.measuredProportions.headToHeight = root.userData.measuredProportions.headHeight / root.userData.measuredProportions.totalHeight;
   root.userData.measuredProportions.headToShoulder = root.userData.measuredProportions.headWidth / root.userData.measuredProportions.shoulderSpan;

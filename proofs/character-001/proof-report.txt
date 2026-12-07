@@ -1,10 +1,11 @@
 Character 001 geometry/render proof report
 Environment: e2b.local (linux x64, Node v22.22.3)
 Renderer: Headless Chromium / SwiftShader; 720x1280; existing post chain enabled
-Geometry: height=1.9700m; head=0.2050m wide × 0.2550m high; shoulder span=0.4000m; shirt waist=0.2440m
+Geometry: height=1.9700m; head=0.2050m wide × 0.2550m high; shoulder span=0.4000m; shirt waist=0.2500m
+Round 1 measurements: neck reveal=0.0475m; arms=0.395m + 0.365m; wrist y=0.730m; shirt length=0.645m; hem/waistband overlap=0.0525m; hip span=0.2915m
 Garments: shirt=present; trousers=present; shoes=present; hair=present
-front: max=449.10ms mean=413.30ms blown=0.000% minimum-luma=38.87/255
-three-quarter: max=382.70ms mean=376.60ms blown=0.000% minimum-luma=38.38/255
-side: max=378.60ms mean=362.04ms blown=0.000% minimum-luma=40.78/255
-face-close-up: max=367.40ms mean=333.42ms blown=0.000% minimum-luma=55.95/255
+front: max=416.60ms mean=400.40ms blown=0.000% minimum-luma=39.18/255
+three-quarter: max=390.60ms mean=386.48ms blown=0.000% minimum-luma=38.95/255
+side: max=409.80ms mean=388.76ms blown=0.000% minimum-luma=41.17/255
+face-close-up: max=383.60ms mean=358.66ms blown=0.000% minimum-luma=52.22/255
 Gate result: PASS

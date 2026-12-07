@@ -12,15 +12,19 @@
     "totalHeight": 1.9700000000000002,
     "headHeight": 0.2549999999999999,
     "headWidth": 0.205,
-    "visibleNeckGap": 0.11150000000000015,
+    "visibleNeckGap": 0.0475000000000001,
     "shoulderSpan": 0.4,
+    "wristY": 0.7299469271677286,
+    "shirtHemY": 0.8350000059604645,
+    "shirtShoulderToHemLength": 0.6449999940395355,
+    "shirtWaistbandOverlap": 0.052499994844198206,
     "shirtShoulderWidth": 0.3840000033378601,
-    "waistWidth": 0.24400000274181366,
-    "hipWidth": 0.27000001072883606,
+    "waistWidth": 0.25,
+    "hipWidth": 0.2915247553152527,
     "headToHeight": 0.12944162436548218,
     "headToShoulder": 0.5125,
-    "upperArmLength": 0.515,
-    "forearmLength": 0.4749999999999999,
+    "upperArmLength": 0.395,
+    "forearmLength": 0.36500000000000005,
     "upperLegLength": 0.435,
     "lowerLegLength": 0.46499999999999997,
     "shoeBounds": [
@@ -30,7 +34,7 @@
     ],
     "shirtBounds": [
       0.3840000033378601,
-      0.6000000238418579,
+      0.6500000059604645,
       0.2918400168418884
     ]
   },
@@ -39,6 +43,10 @@
     "headNarrowerThanShoulders": true,
     "correctHeadHeight": true,
     "fittedWaist": true,
+    "shortNeckReveal": true,
+    "wristsAtMidThigh": true,
+    "shirtTailOverlapsWaistband": true,
+    "curvedTrouserFly": true,
     "shirtMaterialCoverage": true,
     "trouserMaterialCoverage": true,
     "shoesPresent": true,
@@ -46,8 +54,8 @@
     "noSkinMeshesOutsideAllowedAreas": true
   },
   "clothingCounts": {
-    "shirt": 53,
-    "trousers": 47,
+    "shirt": 14,
+    "trousers": 9,
     "shoes": 14,
     "hair": 7
   },
@@ -277,154 +285,154 @@
     "front": {
       "samples": [
         {
-          "elapsedMs": 396.79999999993015,
-          "meanLuma": 38.87264950933123,
+          "elapsedMs": 403.19999999995343,
+          "meanLuma": 39.17717614648994,
           "blownPercent": 0,
-          "blackPixelPercent": 0.349609375
+          "blackPixelPercent": 0.1023220486111111
         },
         {
-          "elapsedMs": 407.4000000000233,
-          "meanLuma": 38.87264950933123,
+          "elapsedMs": 385.89999999990687,
+          "meanLuma": 39.17717614648994,
           "blownPercent": 0,
-          "blackPixelPercent": 0.349609375
+          "blackPixelPercent": 0.1023220486111111
         },
         {
-          "elapsedMs": 420,
-          "meanLuma": 38.87264950933123,
+          "elapsedMs": 416.60000000009313,
+          "meanLuma": 39.17717614648994,
           "blownPercent": 0,
-          "blackPixelPercent": 0.349609375
+          "blackPixelPercent": 0.1023220486111111
         },
         {
-          "elapsedMs": 449.0999999999767,
-          "meanLuma": 38.87264950933123,
+          "elapsedMs": 390.5999999998603,
+          "meanLuma": 39.17717614648994,
           "blownPercent": 0,
-          "blackPixelPercent": 0.349609375
+          "blackPixelPercent": 0.1023220486111111
         },
         {
-          "elapsedMs": 393.19999999995343,
-          "meanLuma": 38.87264950933123,
+          "elapsedMs": 405.69999999995343,
+          "meanLuma": 39.17717614648994,
           "blownPercent": 0,
-          "blackPixelPercent": 0.349609375
+          "blackPixelPercent": 0.1023220486111111
         }
       ],
-      "meanMs": 413.2999999999767,
-      "maxMs": 449.0999999999767,
+      "meanMs": 400.3999999999534,
+      "maxMs": 416.60000000009313,
       "worstBlownPercent": 0,
-      "minimumMeanLuma": 38.87264950933123
+      "minimumMeanLuma": 39.17717614648994
     },
     "three-quarter": {
       "samples": [
         {
-          "elapsedMs": 366,
-          "meanLuma": 38.37897741385136,
+          "elapsedMs": 387.19999999995343,
+          "meanLuma": 38.950061704653095,
           "blownPercent": 0,
-          "blackPixelPercent": 0.9503038194444444
+          "blackPixelPercent": 0.2631293402777778
         },
         {
-          "elapsedMs": 382.69999999995343,
-          "meanLuma": 38.37897741385136,
+          "elapsedMs": 390,
+          "meanLuma": 38.950061704653095,
           "blownPercent": 0,
-          "blackPixelPercent": 0.9503038194444444
+          "blackPixelPercent": 0.2631293402777778
         },
         {
-          "elapsedMs": 382,
-          "meanLuma": 38.37897741385136,
+          "elapsedMs": 388.30000000004657,
+          "meanLuma": 38.950061704653095,
           "blownPercent": 0,
-          "blackPixelPercent": 0.9503038194444444
+          "blackPixelPercent": 0.2631293402777778
         },
         {
-          "elapsedMs": 375,
-          "meanLuma": 38.37897741385136,
+          "elapsedMs": 376.29999999981374,
+          "meanLuma": 38.950061704653095,
           "blownPercent": 0,
-          "blackPixelPercent": 0.9503038194444444
+          "blackPixelPercent": 0.2631293402777778
         },
         {
-          "elapsedMs": 377.30000000004657,
-          "meanLuma": 38.37897741385136,
+          "elapsedMs": 390.60000000009313,
+          "meanLuma": 38.950061704653095,
           "blownPercent": 0,
-          "blackPixelPercent": 0.9503038194444444
+          "blackPixelPercent": 0.2631293402777778
         }
       ],
-      "meanMs": 376.6,
-      "maxMs": 382.69999999995343,
+      "meanMs": 386.4799999999814,
+      "maxMs": 390.60000000009313,
       "worstBlownPercent": 0,
-      "minimumMeanLuma": 38.37897741385136
+      "minimumMeanLuma": 38.950061704653095
     },
     "side": {
       "samples": [
         {
-          "elapsedMs": 378.5999999999767,
-          "meanLuma": 40.7844796409797,
+          "elapsedMs": 409.80000000004657,
+          "meanLuma": 41.16724747127316,
           "blownPercent": 0,
-          "blackPixelPercent": 0.4200303819444444
+          "blackPixelPercent": 0.3963758680555556
         },
         {
-          "elapsedMs": 352.5999999999767,
-          "meanLuma": 40.7844796409797,
+          "elapsedMs": 386.19999999995343,
+          "meanLuma": 41.16724747127316,
           "blownPercent": 0,
-          "blackPixelPercent": 0.4200303819444444
+          "blackPixelPercent": 0.3963758680555556
         },
         {
-          "elapsedMs": 350.5,
-          "meanLuma": 40.7844796409797,
+          "elapsedMs": 373.60000000009313,
+          "meanLuma": 41.16724747127316,
           "blownPercent": 0,
-          "blackPixelPercent": 0.4200303819444444
+          "blackPixelPercent": 0.3963758680555556
         },
         {
-          "elapsedMs": 360.5999999999767,
-          "meanLuma": 40.7844796409797,
+          "elapsedMs": 387.30000000004657,
+          "meanLuma": 41.16724747127316,
           "blownPercent": 0,
-          "blackPixelPercent": 0.4200303819444444
+          "blackPixelPercent": 0.3963758680555556
         },
         {
-          "elapsedMs": 367.9000000000233,
-          "meanLuma": 40.7844796409797,
+          "elapsedMs": 386.9000000001397,
+          "meanLuma": 41.16724747127316,
           "blownPercent": 0,
-          "blackPixelPercent": 0.4200303819444444
+          "blackPixelPercent": 0.3963758680555556
         }
       ],
-      "meanMs": 362.0399999999907,
-      "maxMs": 378.5999999999767,
+      "meanMs": 388.76000000005587,
+      "maxMs": 409.80000000004657,
       "worstBlownPercent": 0,
-      "minimumMeanLuma": 40.7844796409797
+      "minimumMeanLuma": 41.16724747127316
     },
     "face-close-up": {
       "samples": [
         {
-          "elapsedMs": 367.4000000000233,
-          "meanLuma": 55.95027508090323,
+          "elapsedMs": 348.89999999990687,
+          "meanLuma": 52.223175164956565,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2956814236111111
+          "blackPixelPercent": 0.2845052083333333
         },
         {
-          "elapsedMs": 333.0999999999767,
-          "meanLuma": 55.95027508090323,
+          "elapsedMs": 355.69999999995343,
+          "meanLuma": 52.223175164956565,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2956814236111111
+          "blackPixelPercent": 0.2845052083333333
         },
         {
-          "elapsedMs": 320.4000000000233,
-          "meanLuma": 55.95027508090323,
+          "elapsedMs": 383.60000000009313,
+          "meanLuma": 52.223175164956565,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2956814236111111
+          "blackPixelPercent": 0.2845052083333333
         },
         {
-          "elapsedMs": 324.69999999995343,
-          "meanLuma": 55.95027508090323,
+          "elapsedMs": 349.89999999990687,
+          "meanLuma": 52.223175164956565,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2956814236111111
+          "blackPixelPercent": 0.2845052083333333
         },
         {
-          "elapsedMs": 321.5,
-          "meanLuma": 55.95027508090323,
+          "elapsedMs": 355.19999999995343,
+          "meanLuma": 52.223175164956565,
           "blownPercent": 0,
-          "blackPixelPercent": 0.2956814236111111
+          "blackPixelPercent": 0.2845052083333333
         }
       ],
-      "meanMs": 333.41999999999535,
-      "maxMs": 367.4000000000233,
+      "meanMs": 358.65999999996274,
+      "maxMs": 383.60000000009313,
       "worstBlownPercent": 0,
-      "minimumMeanLuma": 55.95027508090323
+      "minimumMeanLuma": 52.223175164956565
     }
   },
   "failures": []

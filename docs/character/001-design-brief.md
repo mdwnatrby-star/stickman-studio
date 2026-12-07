@@ -20,14 +20,14 @@ Model height is **2.00 world units** from shoe sole to hair crown. Keep the rig 
 | Shoulder span | 0.400 | 20% of total height |
 | Waist span | 0.245 | visibly tapered shirt silhouette |
 | Hip span | 0.285 | 71% of shoulder span |
-| Neck, between collar and jaw | 0.105 | narrow, continuous with shirt collar |
-| Shirt shoulder-to-hem length | 0.590 | shoulders y=1.48, hem y=0.89 |
-| Pelvis / trouser rise | 0.170 | waist y=0.94 to crotch y=0.77; no ball pelvis |
+| Neck, between collar and jaw | 0.050 | narrow transition; collar overlaps neck and leaves only a short skin reveal |
+| Shirt shoulder-to-hem length | 0.645 | shoulders y=1.48, hem y=0.835; shirt tail overlaps waistband |
+| Pelvis / trouser rise | 0.118 | waistband top y≈0.887 to crotch y≈0.77; shirt hem covers its upper edge and leaves a narrow exposed band |
 | Upper leg, hip to knee | 0.435 | long thigh; knee center y≈0.455 in neutral stance |
 | Lower leg, knee to ankle | 0.465 | ankle center y≈0.020; knee retains a small natural bend |
 | Shoe sole to crown remainder | 0.130 | fitted shoe, with outsole at y=0; not oversized slippers |
-| Upper arm, shoulder to elbow | 0.515 | elbow is a real bend at the sleeve, not a detached ball |
-| Forearm, elbow to wrist | 0.475 | taper toward a visible cuff and hand |
+| Upper arm, shoulder to elbow | 0.395 | elbow is a real bend at the sleeve, not a detached ball |
+| Forearm, elbow to wrist | 0.365 | wrist rests near y=0.72 at mid-thigh; taper toward a visible cuff and hand |
 | Palm length | 0.105 | narrow palm, no mitten silhouette |
 | Finger length | 0.065–0.085 | four separated fingers plus a thumb; readable gaps at 360 px |
 
@@ -39,7 +39,7 @@ Dimensions are measured from generated geometry bounds and rig pivot positions�
 
 The visible body is a tailored, fitted outfit that follows the slim rig:
 
-- **Shirt:** a matte, deep-ink teal overshirt, close to the torso without a superhero taper. Include a shaped collar, short button placket, shoulder seams, long sleeves, narrow cuffs, and a hem that overlaps the trouser waistband. Add low-amplitude fabric folds at shoulders, elbows, underarms, waist, and hem. The torso, upper arms, and forearms must not show the underlying skin material through the fabric at any approved pose.
+- **Shirt:** a matte, deep-ink teal overshirt, close to the torso without a superhero taper. Include a shaped collar, short button placket, shoulder seams, long sleeves, narrow cuffs, and a hem that overlaps the trouser waistband. Add restrained low-amplitude fold shading at underarms, elbows, waist, and hem; do not add floating hatch strokes or scratch-like fold lines across sleeves or back. The torso, upper arms, and forearms must not show the underlying skin material through the fabric at any approved pose.
 - **Trousers:** fitted charcoal/slate trousers with a continuous waistband, fly seam, tapered legs, and distinct fabric folds at the hip, crotch, knees, and ankles. Use sewn-looking seams and subdued, non-metallic fabric shading. Both legs must remain clothed through a full walk, kneel, and reach.
 - **Shoes:** low-profile, shaped leather/work shoes in muted warm brown with a distinct outsole, heel, toe box, and instep. Keep their length proportionate to the body; they must not read as rounded clown shoes.
 - **Fabric response:** use rough, mostly diffuse materials with fine restrained weave/roughness variation, broad soft folds, and contact shading. Avoid clearcoat, mirror gloss, exposed chrome, or plastic-looking skin-colored cylinders as garment substitutes. Fold geometry must be integrated into garment surfaces, not floating decorative strips.

@@ -18,15 +18,17 @@ test('adult proportions are measured from the actual head, shirt, limb, and shoe
   const headBounds = bounds(face);
   assert.ok(Math.abs(headBounds.getSize(new THREE.Vector3()).y - .255) < .002);
   assert.ok(Math.abs(headBounds.getSize(new THREE.Vector3()).x - .205) < .002);
-  assert.ok(Math.abs(measured.visibleNeckGap - .105) <= .02, `collar-to-jaw gap ${measured.visibleNeckGap.toFixed(3)}m`);
+  assert.ok(Math.abs(measured.visibleNeckGap - .05) <= .01, `collar-to-jaw gap ${measured.visibleNeckGap.toFixed(3)}m`);
   assert.ok(Math.abs(measured.totalHeight - 2) < .03, `body height ${measured.totalHeight.toFixed(3)}m`);
   assert.ok(measured.headWidth < measured.shoulderSpan * .60, 'head must stay distinctly narrower than shoulders');
   assert.ok(Math.abs(measured.shoulderSpan - .40) < .002);
   assert.ok(measured.waistWidth < measured.shirtShoulderWidth * .75, 'shirt must visibly taper to a narrow waist');
   assert.ok(Math.abs(measured.waistWidth - .245) < .02);
   assert.ok(Math.abs(measured.hipWidth - .285) < .02);
-  assert.ok(Math.abs(measured.upperArmLength - .515) < .01);
-  assert.ok(Math.abs(measured.forearmLength - .475) < .01);
+  assert.ok(Math.abs(measured.upperArmLength - .395) < .01);
+  assert.ok(Math.abs(measured.forearmLength - .365) < .01);
+  assert.ok(Math.abs(measured.wristY - .72) < .04, `neutral wrist should rest at mid-thigh (${measured.wristY.toFixed(3)}m)`);
+  assert.ok(Math.abs(measured.shirtShoulderToHemLength - .645) < .01, 'shirt tail should reach below the waistband top');
   assert.ok(Math.abs(measured.upperLegLength - .435) < .01);
   assert.ok(Math.abs(measured.lowerLegLength - .465) < .01);
   assert.ok(measured.shoeBounds[1] < .14, 'shoe height must remain low profile');
@@ -37,16 +39,25 @@ test('adult proportions are measured from the actual head, shirt, limb, and shoe
 test('shirt, trousers, and shoes are fitted opaque garments with fabric response and body coverage', () => {
   const character = createCharacter({ seed: 8 });
   const { shirt, trousers, shoes, hair } = character.parts.garments;
-  assert.ok(shirt.length >= 16, `expected a torso, two sleeves, cuffs, collar, seams and folds; got ${shirt.length}`);
-  assert.ok(trousers.length >= 10, `expected a fitted seat, two legs, hems and seams; got ${trousers.length}`);
+  assert.ok(shirt.length >= 14, `expected a torso, two sleeves, cuffs, collar, placket and hem; got ${shirt.length}`);
+  assert.ok(trousers.length >= 9, `expected a fitted waistband, seat, two legs, hems, and fly; got ${trousers.length}`);
   assert.ok(shoes.length >= 12, `expected two shaped shoes, outsoles and laces; got ${shoes.length}`);
   assert.ok(hair.length >= 7, `expected a fitted hair cap and sculpted locks; got ${hair.length}`);
+  assert.equal(meshesIn(character.root, object => /hatch|scratch|woven fold|shirt elbow fold|trouser knee fold/i.test(object.name)).length, 0, 'decorative sleeve/back strokes should not return');
 
   const shirtBody = shirt.find(object => object.name === 'tailored shirt torso');
   const pantsSeat = trousers.find(object => object.name === 'shaped trouser seat');
   const waistband = trousers.find(object => object.name === 'continuous trouser waistband');
+  const trouserFly = trousers.find(object => object.name === 'curved trouser fly seam');
+  const shirtHem = shirt.find(object => object.name === 'continuous fitted shirt hem binding');
   const shoeUpper = shoes.find(object => object.name === 'fitted leather shoe upper');
+  const shirtBounds = bounds(shirtBody), waistbandBounds = bounds(waistband), seatBounds = bounds(pantsSeat);
   assert.ok(bounds(waistband).getSize(new THREE.Vector3()).y < .08, 'waistband should be a fitted narrow band, not a shorts-like pelvis block');
+  assert.ok(seatBounds.max.y <= shirtBounds.min.y + .003, 'trouser seat must tuck below the shirt hem without intersecting its lower edge');
+  assert.ok(Math.min(shirtBounds.max.y, waistbandBounds.max.y) - Math.max(shirtBounds.min.y, waistbandBounds.min.y) > .05, 'shirt tail must visibly overlap the waistband');
+  assert.ok(waistbandBounds.min.y < shirtBounds.min.y, 'waistband should continue below the shirt tail');
+  assert.equal(trouserFly.geometry.type, 'TubeGeometry', 'fly should be a curved seam, not a rectangular front flap');
+  assert.equal(shirtHem.geometry.type, 'CylinderGeometry', 'hem should be a continuous fabric binding, not a floating stroke');
   for (const garment of [shirtBody, pantsSeat, shoeUpper]) {
     assert.ok(garment?.isMesh && garment.geometry.attributes.position.count > 50);
     assert.ok(garment.material.isMeshStandardMaterial);
