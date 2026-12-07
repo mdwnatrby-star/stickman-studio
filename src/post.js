@@ -294,7 +294,7 @@ export function createPost(renderer, scene, camera, opts = {}) {
       }
     `;
     const setBloomSize = bloomPass.setSize.bind(bloomPass);
-    bloomPass.setSize = (width, height) => setBloomSize(Math.max(1, Math.round(width * .5)), Math.max(1, Math.round(height * .5)));
+    bloomPass.setSize = (width, height) => setBloomSize(Math.max(1, Math.round(width * .25)), Math.max(1, Math.round(height * .25)));
     passes.push(bloomPass);
     effects.push(bloomPass);
   }
@@ -349,6 +349,11 @@ export function createPost(renderer, scene, camera, opts = {}) {
     setFocus(worldPoint) {
       if (!worldPoint?.isVector3) throw new TypeError('setFocus expects a THREE.Vector3 world point');
       updateFocus(worldPoint);
+    },
+    setDofEnabled(enabled) {
+      const active = Boolean(enabled);
+      if (dofPass) dofPass.enabled = active;
+      if (gradePass && dofPass) gradePass.uniforms.uUseFocusMask.value = active ? 1.0 : 0.0;
     },
     dispose() {
       composer.dispose();

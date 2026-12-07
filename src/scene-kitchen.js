@@ -350,7 +350,7 @@ export function createKitchenScene(renderer, options = {}) {
   const fridgeLight = new THREE.SpotLight(0xdff1ff, 55, 7.5, .78, .92, 2);
   fridgeLight.name = 'strong cool refrigerator spotlight';
   fridgeLight.position.copy(source); fridgeLight.castShadow = true;
-  fridgeLight.shadow.mapSize.set(384, 384); fridgeLight.shadow.camera.near = .08; fridgeLight.shadow.camera.far = 8;
+  fridgeLight.shadow.mapSize.set(128, 128); fridgeLight.shadow.camera.near = .08; fridgeLight.shadow.camera.far = 8;
   fridgeLight.shadow.bias = -.00018; fridgeLight.shadow.normalBias = .025; fridgeLight.shadow.radius = 5;
   const lightTarget = new THREE.Object3D(); lightTarget.name = 'fridge spotlight target'; lightTarget.position.set(-.30, 1.62, -1.3); scene.add(lightTarget); fridgeLight.target = lightTarget; scene.add(fridgeLight);
   const fridgeFill = new THREE.PointLight(0xb9e5ff, 1.0, 3.1, 2);
@@ -433,21 +433,24 @@ export function createKitchenScene(renderer, options = {}) {
 
     const weightPhase = 2 * Math.PI * t / 2.4;
     const weightSway = Math.sin(weightPhase);
-    character.root.position.x = -.30 + .025 * weightSway;
+    const reachStep = smoothstep(.82, 1.20, t);
+    const reachBlend = smoothstep(.85, 1.25, t) * (1 - smoothstep(2.55, 2.95, t));
+    // Take a half pace diagonally toward the fridge before the hand reaches the shelf.
+    character.root.position.set(-.30 - .45 * reachStep + .025 * weightSway, 0, -1.45 - .18 * reachStep);
 
     const lean = smoothstep(.85, 3.1, t);
     const anticipation = smoothstep(.40, .95, t) * (1 - smoothstep(1.2, 1.8, t));
     const bodyPose = mixPose(poses.idle, leaningPose, lean);
-    bodyPose.twist += bodyFacingCorrection;
+    // Face the open fridge after the hard cut, presenting the back of the head in the OTS shot.
+    bodyPose.twist += bodyFacingCorrection + .40 * reachBlend - (t >= 3 ? Math.PI : 0);
     bodyPose.knees[0] += .06 * (.5 + .5 * weightSway);
     bodyPose.knees[1] += .06 * (.5 - .5 * weightSway);
     const armBlend = doorOpen;
     bodyPose.shoulders[1] = mixPair(restPose.shoulders[1], leaningPose.shoulders[1], armBlend);
     bodyPose.elbows[1] = THREE.MathUtils.lerp(restPose.elbows[1], leaningPose.elbows[1], armBlend);
-    const reachBlend = smoothstep(1.1, 1.5, t) * (1 - smoothstep(2.6, 3.0, t));
-    // Sweep the right arm across the torso into the fridge opening, with a visible elbow bend and raised wrist.
-    bodyPose.shoulders[1] = mixPair(bodyPose.shoulders[1], [2.32, -.70], reachBlend);
-    bodyPose.elbows[1] = THREE.MathUtils.lerp(bodyPose.elbows[1], 1.10, reachBlend);
+    // Sweep the camera-side elbow outward across the torso, then fold the forearm into the upper lit shelf.
+    bodyPose.shoulders[1] = mixPair(bodyPose.shoulders[1], [.75, 1.05], reachBlend);
+    bodyPose.elbows[1] = THREE.MathUtils.lerp(bodyPose.elbows[1], -1.75, reachBlend);
     bodyPose.head[0] -= .07 * anticipation;
     bodyPose.head[1] = .10 * smoothstep(3.0, 3.2, t);
     bodyPose.head[0] = THREE.MathUtils.lerp(bodyPose.head[0], .06, smoothstep(3.0, 3.2, t));
@@ -468,10 +471,11 @@ export function createKitchenScene(renderer, options = {}) {
     const glance = smoothstep(2.95, 3.3, t);
     const lookTarget = V(THREE.MathUtils.lerp(-1.00, .55, glance), THREE.MathUtils.lerp(1.65, 1.62, glance), THREE.MathUtils.lerp(-2.25, -.25, glance));
     if (t >= 3) lookTarget.set(-1.02, 1.42, -2.32);
-    character.evaluate(t, { pose: bodyPose, expression, lookAt: lookTarget, blinkTimes: [.8, 3.6] });
+    character.evaluate(t, { pose: bodyPose, expression, lookAt: lookTarget, blinkTimes: [.8, 3.6], reach: reachBlend > .45 });
     rig.rotation.z += .03 * weightSway;
 
     const push = smoothstep(0, 4, t);
+    const reachWide = smoothstep(.85, 1.25, t) * (1 - smoothstep(2.55, 2.95, t));
     const swayPhase = t * 1.25 + handSeed;
     if (t < 3) {
       // Shot A preserves the established right-side push-in through the smile-start cut.
@@ -485,15 +489,18 @@ export function createKitchenScene(renderer, options = {}) {
         THREE.MathUtils.lerp(1.35, 2.20, push) + Math.cos(swayPhase) * .002,
         -1.45
       );
-      camera.fov = THREE.MathUtils.lerp(43, 32, push);
-      camera.zoom = THREE.MathUtils.lerp(1, .8, push);
+      // Hold a wider lens through the reach so the bent arm and lit shelf remain in the same shot.
+      camera.fov = 43 + 5 * reachWide;
+      camera.zoom = 1;
     } else {
-      // Hard cut to the proven in-room OTS framing; hold the camera here to avoid crossing the rear wall.
-      camera.position.set(1.2, 2.25, -3.0);
-      cameraTarget.set(-1.02, 1.42, -2.32);
-      camera.fov = 100;
+      // Hard cut to a locked, tighter over-shoulder view; keep the character in the left third and the fridge beside him.
+      camera.position.set(2.8, 2.4, .5);
+      cameraTarget.set(-1.02, 1.35, -2.35);
+      camera.fov = 50;
       camera.zoom = 1;
     }
+    // The camera/door move has no temporal-AA or motion-blur history; keep refrigerator edges crisp throughout.
+    post.setDofEnabled(false);
     camera.aspect = renderer.domElement.width / Math.max(renderer.domElement.height, 1);
     camera.lookAt(cameraTarget);
     camera.updateProjectionMatrix();

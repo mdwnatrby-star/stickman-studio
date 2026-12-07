@@ -353,8 +353,8 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
     legLower.push(mesh(shinGeo, skin, rig));
     const hand = new THREE.Group(); rig.add(hand);
     hand.scale.setScalar(1.4);
-    const palm = mesh(palmGeometry(), skin, hand);
-    palm.position.set(0, .012, .004);
+    const palmPiece = palmGeometry();
+    palmPiece.translate(0, .012, .004);
     const fingerXs = [-.036, -.012, .012, .036];
     const fingerSplay = [.20, .06, -.06, -.20];
     const fingerCurl = [-.82, -.62, .62, .82];
@@ -374,14 +374,19 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
       distal.applyMatrix4(distalTransform);
       fingerPieces.push(distal);
     }
-    const curledFingersGeo = BufferGeometryUtils.mergeGeometries(fingerPieces, false);
+    fingerPieces.push(palmPiece);
+    const thumbPiece = thumbGeo.clone();
+    const thumbRotation = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, i === 0 ? -.82 : .82));
+    thumbPiece.applyMatrix4(new THREE.Matrix4().compose(
+      V(i === 0 ? .047 : -.047, .006, .020),
+      thumbRotation,
+      V(1, 1, 1)
+    ));
+    fingerPieces.push(thumbPiece);
+    const skinDigitsGeo = BufferGeometryUtils.mergeGeometries(fingerPieces, false);
     for (const piece of fingerPieces) piece.dispose();
-    const curledFingers = mesh(curledFingersGeo, skin, hand, false);
-    curledFingers.receiveShadow = false;
-    const thumb = mesh(thumbGeo, skin, hand, false);
-    thumb.position.set(i === 0 ? .047 : -.047, .006, .020);
-    thumb.rotation.z = i === 0 ? -.82 : .82;
-    thumb.receiveShadow = false;
+    const skinDigits = mesh(skinDigitsGeo, skin, hand, false);
+    skinDigits.receiveShadow = false;
     const pointer = mesh(fingerGeometry(), skin, hand);
     pointer.scale.set(1, .17, 1);
     pointer.position.set(.018, .14, .014);
@@ -489,9 +494,12 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
       if (state.pose === 'thinking' && i === 1) hands[i].position.add(V(0, .08, .04));
       hands[i].quaternion.setFromUnitVectors(V(0, 1, 0), foreDir);
       const pointing = state.pose === 'point' && i === 1;
-      hands[i].userData.pointer.visible = pointing;
-      hands[i].userData.tip.visible = pointing;
-      hands[i].userData.knuckle.visible = pointing;
+      const reaching = state.reach === true && i === 1;
+      hands[i].userData.pointer.visible = pointing || reaching;
+      hands[i].userData.pointer.scale.set(1, reaching ? .08 : .17, 1);
+      hands[i].userData.tip.visible = pointing || reaching;
+      hands[i].userData.tip.position.y = reaching ? .13 : .225;
+      hands[i].userData.knuckle.visible = pointing || reaching;
 
       const hip = V(i === 0 ? -.065 : .065, 1.14, 0);
       hips[i].position.copy(hip);
@@ -621,5 +629,5 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
   }
 
   evaluate(0, { pose: 'idle', expression: 'neutral' });
-  return { root, evaluate, poses, expressions };
+  return { root, evaluate, poses, expressions, hands };
 }
