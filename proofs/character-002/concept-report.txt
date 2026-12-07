@@ -1,13 +1,13 @@
 Character 002 appeal-first concept proofs (no selected/final character)
 All image files are 720x1280; color proofs: front + face close-up; separate filled-black silhouette diagnostic per concept.
 Environment: e2b.local (linux x64, Node v22.22.3)
-pip front: max=65.30ms mean=58.94ms blown=0.000% luma=220.47/255
-pip face: max=59.80ms mean=56.72ms blown=0.000% luma=212.17/255
-pip silhouette: max=39.50ms mean=39.16ms blown=0.000% luma=196.64/255 black-fill=14.57%
-moss front: max=65.30ms mean=62.56ms blown=0.000% luma=219.13/255
-moss face: max=61.50ms mean=60.34ms blown=0.000% luma=213.01/255
-moss silhouette: max=47.00ms mean=44.84ms blown=0.000% luma=194.15/255 black-fill=15.71%
-skip front: max=55.00ms mean=54.46ms blown=0.000% luma=219.99/255
-skip face: max=57.60ms mean=53.70ms blown=0.000% luma=212.67/255
-skip silhouette: max=42.50ms mean=40.84ms blown=0.000% luma=198.25/255 black-fill=13.85%
+pip front: max=68.90ms mean=67.90ms blown=0.000% luma=218.15/255
+pip face: max=74.10ms mean=66.54ms blown=0.000% luma=212.00/255
+pip silhouette: max=54.10ms mean=51.56ms blown=0.000% luma=196.09/255 black-fill=14.82%
+moss front: max=75.40ms mean=73.62ms blown=0.000% luma=216.81/255
+moss face: max=74.00ms mean=70.54ms blown=0.000% luma=212.93/255
+moss silhouette: max=56.20ms mean=54.96ms blown=0.000% luma=193.58/255 black-fill=15.97%
+skip front: max=70.30ms mean=69.20ms blown=0.000% luma=217.72/255
+skip face: max=63.80ms mean=60.62ms blown=0.000% luma=212.49/255
+skip silhouette: max=50.90ms mean=49.58ms blown=0.000% luma=197.48/255 black-fill=14.20%
 Gate result: PASS

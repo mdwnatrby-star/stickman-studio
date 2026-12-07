@@ -54,6 +54,16 @@ function eye(head, name, x, y, z, diameter, irisColor, roll = 0) {
   ellipsoid(group, `${name} catchlight`, 0xffffff, [-diameter * .08, diameter * .16, .026], [diameter * .065, diameter * .075, .003]);
   return { group, white };
 }
+function softNeckBridge(head, name, color, headHeight, neckRadius, bodyX, bodyTopY) {
+  const startY=-headHeight*.58, angle=head.rotation.z;
+  const dx=bodyX-head.position.x, dy=bodyTopY-head.position.y;
+  const baseX=Math.cos(angle)*dx+Math.sin(angle)*dy;
+  const baseY=-Math.sin(angle)*dx+Math.cos(angle)*dy;
+  const bridge=softLimb(head,`${name} tapered continuous head-to-body transition`,color,
+    [[0,startY,0],[baseX*.42,startY+(baseY-startY)*.38,.002],[baseX*.78,startY+(baseY-startY)*.76,0],[baseX,baseY,0]],
+    [neckRadius*.92,neckRadius,neckRadius*1.08,neckRadius*1.28]);
+  return bridge;
+}
 function face(head, id, cfg) {
   const eyeDia = cfg.eye;
   const eyeY = -cfg.headH * .08;
@@ -71,11 +81,24 @@ function face(head, id, cfg) {
   mouth.name = `${id} asymmetrical warm smile`; head.add(mouth);
   return { eyes: [left, right], mouth };
 }
-function addArm(parent, id, color, shoulder, elbow, wrist, radii = [.048,.040,.032]) {
-  const path = [[shoulder[0] - (elbow[0]-shoulder[0])*.12, shoulder[1] - (elbow[1]-shoulder[1])*.12, shoulder[2]], elbow, wrist];
-  softLimb(parent, `${id} continuous curved arm`, color, path, [radii[0]*.9,radii[0],radii[1],radii[2]]);
-  ellipsoid(parent, `${id} rounded mitten palm`, color, wrist, [.055,.061,.038], .12);
-  ellipsoid(parent, `${id} soft mitten thumb`, color, [wrist[0]+.036,wrist[1]-.012,wrist[2]+.018], [.026,.035,.027], -.36);
+function addArm(parent, id, skinColor, shoulder, elbow, wrist, radii, sleeveColor, cuffColor) {
+  const path = [[shoulder[0]*.42,shoulder[1]-.035,shoulder[2]],shoulder,elbow,wrist];
+  const curve = new THREE.CatmullRomCurve3(path.map(point => V(...point)), false, 'centripetal');
+  softLimb(parent, `${id} continuously covered soft sleeve`, sleeveColor, path,
+    [radii[0]*.86,radii[0]*1.08,radii[1]*1.08,radii[2]*1.08]);
+  const cuffT=.91, cuffPoint=curve.getPointAt(cuffT), cuffDirection=curve.getTangentAt(cuffT).normalize();
+  const cuff=new THREE.Mesh(new THREE.TorusGeometry(radii[2]*1.14,.005,8,24),material(cuffColor));
+  cuff.name=`${id} soft contrasting wrist cuff`; cuff.position.copy(cuffPoint);
+  cuff.quaternion.setFromUnitVectors(V(0,0,1),cuffDirection); parent.add(cuff);
+
+  ellipsoid(parent, `${id} soft palm`, skinColor, wrist, [.050,.054,.036], .08);
+  for(let finger=0;finger<3;finger++) {
+    const spread=(finger-1)*.025, length=[.047,.053,.044][finger];
+    ellipsoid(parent,`${id} separated rounded finger ${finger+1}`,skinColor,
+      [wrist[0]+spread,wrist[1]-.030-length*.48,wrist[2]+.020], [.009,.026,.012], (finger-1)*.10);
+  }
+  ellipsoid(parent,`${id} rounded soft thumb`,skinColor,
+    [wrist[0]+.043,wrist[1]-.025,wrist[2]+.020],[.016,.027,.013],-.42);
 }
 function addLeg(parent, id, color, hip, knee, ankle, shoeColor, shoeScale = [.09,.075,.15]) {
   softLimb(parent,`${id} continuous curved leg`,color,[hip,knee,ankle],[.061,.052,.036]);
@@ -88,18 +111,18 @@ function tuft(head, name, color, blobs) {
 function buildPip(group) {
   const p = palette.pip;
   const torso=ellipsoid(group, 'Pip short round pullover', p.clothing, [0,1.08,0], [.182,.29,.112], -.04);
-  const neck=ellipsoid(group, 'Pip soft neckline', p.skin, [0,1.43,0], [.095,.085,.078]);
   const head = new THREE.Group(); head.name = 'Pip round pebble head'; head.position.set(-.008,1.704,0); head.rotation.z = .105; group.add(head);
-  ellipsoid(head, 'Pip round soft face', p.skin, [0,0,0], [.210,.216,.145]);
+  ellipsoid(head,'Pip round soft face',p.skin,[0,0,0],[.210,.216,.145]);
+  softNeckBridge(head,'Pip',p.skin,.216,.095,0,1.18);
   ellipsoid(head,'Pip integrated soft hair cap',p.hair,[0,.182,.014],[.157,.055,.090],-.06);
   tuft(head, 'Pip', p.hair, [[.075,.184,.074,.040,-.35],[.13,.165,.050,.032,.2],[-.015,.198,.043,.025,.25]]);
   face(head,'Pip',{eye:.052,headH:.432,faceZ:.128,iris:0x537e7b,cheek:p.cheek,hair:p.hair});
-  addArm(group,'Pip left',p.skin,[-.17,1.19,0],[-.265,1.01,.004],[-.295,.88,.014],[.047,.039,.029]);
-  addArm(group,'Pip waving right',p.skin,[.17,1.19,0],[.29,1.37,0],[.38,1.49,.018],[.047,.039,.029]);
+  addArm(group,'Pip left',p.skin,[-.17,1.19,0],[-.265,1.01,.004],[-.295,.88,.014],[.047,.039,.029],p.clothing,p.accent);
+  addArm(group,'Pip waving right',p.skin,[.17,1.19,0],[.29,1.37,0],[.38,1.49,.018],[.047,.039,.029],p.clothing,p.accent);
   ellipsoid(group,'Pip small sweater pocket',p.accent,[-.070,.955,.106],[.045,.045,.009],-.18);
-  addLeg(group,'Pip left',p.skin,[-.095,.87,0],[-.142,.41,.004],[-.135,.14,.015],p.accent,[.085,.080,.145]);
-  addLeg(group,'Pip right',p.skin,[.095,.87,0],[.135,.47,0],[.17,.14,.018],p.accent,[.09,.080,.15]);
-  return { group, head, detailParts:[head,neck,torso] };
+  addLeg(group,'Pip left',p.clothing,[-.095,.87,0],[-.142,.41,.004],[-.135,.14,.015],p.accent,[.085,.080,.145]);
+  addLeg(group,'Pip right',p.clothing,[.095,.87,0],[.135,.47,0],[.17,.14,.018],p.accent,[.09,.080,.15]);
+  return { group, head, detailParts:[head,torso] };
 }
 function buildMoss(group) {
   const p = palette.moss;
@@ -107,34 +130,34 @@ function buildMoss(group) {
   const torsoCurve = new THREE.SplineCurve(torsoProfile);
   const torso = new THREE.Mesh(new THREE.LatheGeometry(torsoCurve.getPoints(48),48),material(p.clothing));
   torso.name='Moss soft pear-shaped tunic'; torso.position.set(0,1.02,0); torso.scale.z=.61; torso.rotation.z=-.06; group.add(torso);
-  const neck=ellipsoid(group,'Moss soft neck',p.skin,[0,1.46,0],[.09,.085,.078]);
   const head = new THREE.Group(); head.name='Moss round head'; head.position.set(.008,1.71,0); head.rotation.z=-.12; group.add(head);
   ellipsoid(head,'Moss gentle round face',p.skin,[0,0,0],[.185,.192,.132]);
+  softNeckBridge(head,'Moss',p.skin,.192,.09,0,1.19);
   ellipsoid(head,'Moss integrated hair root',p.hair,[-.12,.13,.012],[.062,.14,.070],-.22);
   tuft(head,'Moss',p.hair,[[-.13,.085,.048,.10,-.28],[-.16,.015,.035,.06,-.20]]);
   face(head,'Moss',{eye:.047,headH:.384,faceZ:.116,iris:0x607e68,cheek:p.cheek,hair:p.hair});
   ellipsoid(group,'Moss curved pocket patch',p.accent,[-.078,.99,.133],[.047,.036,.010],-.22);
-  addArm(group,'Moss left',p.skin,[-.17,1.31,0],[-.285,1.12,0],[-.32,.98,.01],[.047,.039,.029]);
-  addArm(group,'Moss right resting at belly',p.skin,[.17,1.31,0],[.265,1.18,.015],[.20,1.07,.09],[.047,.039,.029]);
-  addLeg(group,'Moss left',p.skin,[-.10,.82,0],[-.18,.39,.005],[-.23,.12,.018],p.hair,[.09,.085,.15]);
-  addLeg(group,'Moss right',p.skin,[.10,.82,0],[.13,.44,0],[.22,.12,.018],p.hair,[.09,.085,.15]);
-  return { group, head, detailParts:[head,neck,torso] };
+  addArm(group,'Moss left',p.skin,[-.17,1.31,0],[-.285,1.12,0],[-.32,.98,.01],[.047,.039,.029],p.clothing,p.accent);
+  addArm(group,'Moss right resting at belly',p.skin,[.17,1.31,0],[.265,1.18,.015],[.20,1.07,.09],[.047,.039,.029],p.clothing,p.accent);
+  addLeg(group,'Moss left',p.clothing,[-.10,.82,0],[-.18,.39,.005],[-.23,.12,.018],p.hair,[.09,.085,.15]);
+  addLeg(group,'Moss right',p.clothing,[.10,.82,0],[.13,.44,0],[.22,.12,.018],p.hair,[.09,.085,.15]);
+  return { group, head, detailParts:[head,torso] };
 }
 function buildSkip(group) {
   const p = palette.skip;
   const torso=ellipsoid(group,'Skip short soft hoodie',p.clothing,[-.018,1.02,0],[.166,.36,.106],.17);
-  const neck=ellipsoid(group,'Skip soft neck',p.skin,[.012,1.45,0],[.09,.09,.075]);
   ellipsoid(group,'Skip small offset hoodie patch',p.accent,[-.083,1.14,.098],[.027,.034,.012],-.24);
   const head = new THREE.Group(); head.name='Skip round tilted head'; head.position.set(.036,1.70,0); head.rotation.z=.14; group.add(head);
   ellipsoid(head,'Skip warm round face',p.skin,[0,0,0],[.175,.18,.13]);
+  softNeckBridge(head,'Skip',p.skin,.18,.085,-.018,1.17);
   ellipsoid(head,'Skip integrated hair root',p.hair,[-.01,.155,.010],[.13,.085,.075],.10);
   tuft(head,'Skip',p.hair,[[-.09,.15,.065,.038,-.22],[-.025,.186,.050,.03,.15],[.035,.17,.042,.026,.28]]);
   face(head,'Skip',{eye:.044,headH:.36,faceZ:.115,iris:0x657caa,cheek:p.cheek,hair:p.hair});
-  addArm(group,'Skip left resting',p.skin,[-.16,1.18,0],[-.25,1.05,.01],[-.19,.96,.10],[.046,.038,.028]);
-  addArm(group,'Skip raised right',p.skin,[.14,1.20,0],[.30,1.40,0],[.35,1.61,.012],[.046,.038,.028]);
-  addLeg(group,'Skip left planted',p.skin,[-.08,.86,0],[-.13,.43,.005],[-.18,.12,.018],p.clothing,[.095,.090,.16]);
-  addLeg(group,'Skip right bent',p.skin,[.09,.86,0],[.20,.51,.01],[.23,.20,.018],p.clothing,[.095,.090,.16]);
-  return { group, head, detailParts:[head,neck,torso] };
+  addArm(group,'Skip left resting',p.skin,[-.16,1.18,0],[-.25,1.05,.01],[-.19,.96,.10],[.046,.038,.028],p.clothing,p.accent);
+  addArm(group,'Skip raised right',p.skin,[.14,1.20,0],[.30,1.40,0],[.35,1.61,.012],[.046,.038,.028],p.clothing,p.accent);
+  addLeg(group,'Skip left planted',p.clothing,[-.08,.86,0],[-.13,.43,.005],[-.18,.12,.018],p.clothing,[.095,.090,.16]);
+  addLeg(group,'Skip right bent',p.clothing,[.09,.86,0],[.20,.51,.01],[.23,.20,.018],p.clothing,[.095,.090,.16]);
+  return { group, head, detailParts:[head,torso] };
 }
 
 export function createCharacterConcepts(renderer) {
