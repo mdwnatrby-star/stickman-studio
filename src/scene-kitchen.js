@@ -430,35 +430,45 @@ export function createKitchenScene(renderer, options = {}) {
     fridgeFill.intensity = 1 + doorOpen;
     fridgeLight.intensity = 55 + 20 * doorOpen;
 
+    const weightPhase = 2 * Math.PI * t / 2.4;
+    const weightSway = Math.sin(weightPhase);
+    character.root.position.x = -.30 + .025 * weightSway;
+
     const lean = smoothstep(.85, 3.1, t);
     const anticipation = smoothstep(.40, .95, t) * (1 - smoothstep(1.2, 1.8, t));
     const bodyPose = mixPose(poses.idle, leaningPose, lean);
     bodyPose.twist += bodyFacingCorrection;
+    bodyPose.knees[0] += .06 * (.5 + .5 * weightSway);
+    bodyPose.knees[1] += .06 * (.5 - .5 * weightSway);
     const armBlend = doorOpen;
     bodyPose.shoulders[1] = mixPair(restPose.shoulders[1], leaningPose.shoulders[1], armBlend);
     bodyPose.elbows[1] = THREE.MathUtils.lerp(restPose.elbows[1], leaningPose.elbows[1], armBlend);
+    const reachBlend = smoothstep(1.1, 2.0, t) * (1 - smoothstep(2.6, 3.0, t));
+    // With the current .50/.46 arm segments, this reach places the wrist near sternum height.
+    bodyPose.shoulders[1] = mixPair(bodyPose.shoulders[1], [.55, 0], reachBlend);
+    bodyPose.elbows[1] = THREE.MathUtils.lerp(bodyPose.elbows[1], -1.0, reachBlend);
     bodyPose.head[0] -= .07 * anticipation;
-    // At the close-up, keep the face nearly square to camera with a slight downward nod.
     bodyPose.head[1] = .10 * smoothstep(3.0, 3.2, t);
     bodyPose.head[0] = THREE.MathUtils.lerp(bodyPose.head[0], .06, smoothstep(3.0, 3.2, t));
     bodyPose.head[2] += .035 * smoothstep(3.0, 3.5, t);
 
-    const eyeWiden = smoothstep(.45, 1.2, t) * (1 - smoothstep(2.25, 2.9, t));
-    const guilty = smoothstep(3.05, 4.1, t);
+    const surprise = smoothstep(1.0, 1.8, t) * (1 - smoothstep(1.8, 2.6, t));
+    const smile = smoothstep(2.8, 3.4, t);
     const expression = {
-      smile: expressions.happy.smile * guilty,
-      open: .22 * eyeWiden * (1 - guilty),
+      smile: expressions.neutral.smile * (1 - surprise) * (1 - smile) + expressions.surprised.smile * surprise + expressions.happy.smile * smile,
+      open: expressions.surprised.open * surprise,
       mouthWidth: expressions.happy.mouthWidth,
-      brow: .42 * eyeWiden + expressions.happy.brow * guilty,
-      tilt: .10 * guilty,
-      furrow: .025 * guilty,
-      eye: THREE.MathUtils.lerp(1, expressions.happy.eye, guilty),
-      cheek: THREE.MathUtils.lerp(expressions.neutral.cheek, expressions.happy.cheek, guilty)
+      brow: expressions.surprised.brow * surprise + expressions.happy.brow * smile,
+      tilt: expressions.surprised.tilt * surprise + expressions.happy.tilt * smile,
+      furrow: expressions.worried.furrow * (1 - surprise) * (1 - smile),
+      eye: 1 + (expressions.surprised.eye - 1) * surprise + (expressions.happy.eye - 1) * smile,
+      cheek: expressions.neutral.cheek * (1 - surprise) * (1 - smile) + expressions.surprised.cheek * surprise + expressions.happy.cheek * smile
     };
     const glance = smoothstep(2.95, 3.3, t);
     const lookTarget = V(THREE.MathUtils.lerp(-1.00, .55, glance), THREE.MathUtils.lerp(1.65, 1.62, glance), THREE.MathUtils.lerp(-2.25, -.25, glance));
     if (t >= 4) lookTarget.set(.55 + Math.sin(t * 1.25 + handSeed) * .002, 1.62 + Math.cos((t * 1.25 + handSeed) * .83) * .002, -.25);
-    character.evaluate(t, { pose: bodyPose, expression, lookAt: lookTarget });
+    character.evaluate(t, { pose: bodyPose, expression, lookAt: lookTarget, blinkTimes: [.8, 3.6] });
+    rig.rotation.z += .03 * weightSway;
 
     const push = smoothstep(0, 4, t);
     const swayPhase = t * 1.25 + handSeed;

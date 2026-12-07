@@ -168,36 +168,12 @@ function limbGeometry(r0, r1) {
 }
 
 function fingerGeometry() {
-  return gradientLathe([[0, -.5], [.009, -.495], [.014, -.47], [.016, -.38], [.015, .30], [.012, .44], [.007, .49], [0, .5]], 48);
+  // Lower radial resolution keeps the hidden pointing-index variant inside the same hand triangle budget.
+  return gradientLathe([[0, -.5], [.009, -.495], [.014, -.47], [.016, -.38], [.015, .30], [.012, .44], [.007, .49], [0, .5]], 16);
 }
 
-function mittGeometry() {
-  const shape = new THREE.Shape();
-  shape.moveTo(-.062, -.04);
-  shape.lineTo(-.062, .025);
-  shape.quadraticCurveTo(-.062, .047, -.05, .05);
-  shape.lineTo(-.05, .092);
-  shape.quadraticCurveTo(-.05, .12, -.035, .12);
-  shape.quadraticCurveTo(-.02, .12, -.02, .092);
-  shape.lineTo(-.02, .076);
-  shape.quadraticCurveTo(-.02, .064, -.01, .064);
-  shape.quadraticCurveTo(0, .064, 0, .076);
-  shape.lineTo(0, .107);
-  shape.quadraticCurveTo(0, .135, .015, .135);
-  shape.quadraticCurveTo(.03, .135, .03, .107);
-  shape.lineTo(.03, .076);
-  shape.quadraticCurveTo(.03, .064, .04, .064);
-  shape.quadraticCurveTo(.05, .064, .05, .076);
-  shape.lineTo(.05, .092);
-  shape.quadraticCurveTo(.05, .12, .035, .12);
-  shape.quadraticCurveTo(.02, .12, .02, .092);
-  shape.lineTo(.02, .025);
-  shape.quadraticCurveTo(.015, -.04, -.015, -.043);
-  shape.lineTo(-.04, -.043);
-  shape.quadraticCurveTo(-.062, -.04, -.062, -.04);
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: .034, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: .007, bevelThickness: .007, curveSegments: 8 });
-  geometry.translate(0, 0, -.017);
-  return gradientSphere(geometry);
+function palmGeometry() {
+  return gradientSphere(sphereGeometry(.046, .052, .029, 18, 12));
 }
 
 function tongueCavityGeometry(smile, open, baseY, mouthWidth, shift) {
@@ -367,6 +343,8 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
   const foreGeo = limbGeometry(.036, .027);
   const thighGeo = limbGeometry(.066, .045);
   const shinGeo = limbGeometry(.045, .031);
+  const fingerSegmentGeo = new THREE.CapsuleGeometry(.0085, .024, 2, 8);
+  const thumbGeo = new THREE.CapsuleGeometry(.011, .024, 2, 8);
   for (let i = 0; i < 2; i++) {
     armUpper.push(mesh(armGeo, skin, rig));
     armLower.push(mesh(foreGeo, skin, rig));
@@ -374,9 +352,28 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
     legLower.push(mesh(shinGeo, skin, rig));
     const hand = new THREE.Group(); rig.add(hand);
     hand.scale.setScalar(1.4);
-    mesh(mittGeometry(), skin, hand);
-    const thumb = mesh(gradientSphere(sphereGeometry(.028, .045, .030, 24, 16)), skin, hand);
-    thumb.position.set(i === 0 ? .048 : -.048, .002, .026);
+    const palm = mesh(palmGeometry(), skin, hand);
+    palm.position.set(0, .012, .004);
+    const fingerXs = [-.036, -.012, .012, .036];
+    const fingerSplay = [.20, .06, -.06, -.20];
+    const fingerCurl = [-.82, -.62, .62, .82];
+    for (let fingerIndex = 0; fingerIndex < 4; fingerIndex++) {
+      const digit = new THREE.Group();
+      digit.position.set(fingerXs[fingerIndex], .048, .014);
+      digit.rotation.z = fingerSplay[fingerIndex];
+      hand.add(digit);
+      const proximal = mesh(fingerSegmentGeo, skin, digit, false);
+      proximal.position.set(0, .016, 0);
+      proximal.receiveShadow = false;
+      const distal = mesh(fingerSegmentGeo, skin, digit, false);
+      distal.position.set(-Math.sign(fingerXs[fingerIndex]) * .004, .039, .004);
+      distal.rotation.z = fingerCurl[fingerIndex];
+      distal.receiveShadow = false;
+    }
+    const thumb = mesh(thumbGeo, skin, hand, false);
+    thumb.position.set(i === 0 ? .047 : -.047, .006, .020);
+    thumb.rotation.z = i === 0 ? -.82 : .82;
+    thumb.receiveShadow = false;
     const pointer = mesh(fingerGeometry(), skin, hand);
     pointer.scale.set(1, .17, 1);
     pointer.position.set(.018, .14, .014);
@@ -387,6 +384,12 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
     const knuckle = mesh(gradientSphere(sphereGeometry(.020, .024, .020, 16, 12)), skin, hand);
     knuckle.position.set(.018, .052, .018);
     knuckle.visible = false;
+    let handTriangles = 0;
+    hand.traverse(object => {
+      if (object.isMesh) handTriangles += object.geometry.index ? object.geometry.index.count / 3 : object.geometry.attributes.position.count / 3;
+    });
+    hand.userData.triangleCount = handTriangles;
+    if (handTriangles > 2500) throw new Error(`Hand geometry uses ${handTriangles} triangles; budget is 2500`);
     hands.push(hand);
     hands[i].userData.pointer = pointer;
     hands[i].userData.tip = tip;
@@ -503,7 +506,20 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
 
     const expr = resolveExpression(state.expression);
     let blink = 0;
-    for (const b of blinkTimes) blink = Math.max(blink, Math.max(0, 1 - Math.abs(time - b) / .105));
+    const activeBlinkTimes = state.blinkTimes ?? blinkTimes;
+    for (const b of activeBlinkTimes) {
+      const distance = Math.abs(time - b);
+      if (state.blinkTimes) {
+        const closedHalfWidth = 1 / 15;
+        const fadeEnd = .14;
+        const amount = distance <= closedHalfWidth + 1e-6
+          ? 1
+          : distance < fadeEnd ? (fadeEnd - distance) / (fadeEnd - closedHalfWidth) : 0;
+        blink = Math.max(blink, amount);
+      } else {
+        blink = Math.max(blink, Math.max(0, 1 - distance / .105));
+      }
+    }
     const squint = clamp(1 - (expr.eye ?? 1), 0, .5);
     const smileSquint = Math.max(0, ((expr.smile ?? 0) - .5) * .18);
     const eyeOpen = clamp(1 - blink - squint - smileSquint, .08, 1.25);
