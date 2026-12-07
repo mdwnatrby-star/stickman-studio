@@ -114,9 +114,14 @@ function makeFridge(scene, mats) {
   group.position.set(-1.02, 0, -2.44);
   scene.add(group);
 
-  box(group, 'rounded enamel refrigerator shell', [.96, 2.38, 1.00], [0, 1.19, 0], mats.fridge, .065);
-  box(group, 'refrigerator dark inner cavity', [.77, 2.17, .84], [0, 1.18, -.055], mats.fridgeInterior, .025, false);
-  box(group, 'refrigerator luminous back liner', [.68, 2.05, .045], [0, 1.18, -.47], mats.fridgeLiner, .018, false);
+  // Frame the opening with enamel panels instead of a solid box, so the cavity remains visible when the door swings out.
+  box(group, 'rounded enamel refrigerator back', [.96, 2.38, .12], [0, 1.19, -.43], mats.fridge, .04);
+  for (const x of [-.43, .43]) box(group, 'rounded enamel refrigerator side', [.10, 2.36, .94], [x, 1.19, .02], mats.fridge, .035);
+  for (const y of [.055, 2.325]) box(group, 'enamel refrigerator top and base', [.84, .11, .94], [0, y, .02], mats.fridge, .025);
+  box(group, 'refrigerator dark inner cavity back', [.78, 2.16, .075], [0, 1.18, -.405], mats.fridgeInterior, .018, false);
+  box(group, 'refrigerator luminous back liner', [.68, 2.05, .035], [0, 1.18, -.355], mats.fridgeLiner, .014, false);
+  for (const x of [-.465, .465]) box(group, 'front enamel door jamb', [.055, 2.24, .055], [x, 1.19, .475], mats.fridge, .018);
+  for (const y of [.075, 2.305]) box(group, 'front enamel opening sill', [.90, .055, .055], [0, y, .475], mats.fridge, .016);
   for (const y of [.48, 1.02, 1.55, 2.00]) {
     box(group, 'glass refrigerator shelf', [.70, .027, .53], [0, y, -.18], mats.glass, .008, false);
     box(group, 'shelf front trim', [.70, .026, .025], [0, y - .006, .085], mats.chrome, .009, false);
