@@ -129,21 +129,16 @@ const dofShader = {
         return;
       }
       vec2 radius = vec2(centerCoc / max(uAspect, 0.001), centerCoc);
+      // Four cardinal offsets plus the center retain the subtle DOF softness at lower shader cost.
       vec2 d0 = vec2(radius.x, 0.0);
-      vec2 d1 = vec2(radius.x * 0.70710678, radius.y * 0.70710678);
       vec2 d2 = vec2(0.0, radius.y);
-      vec2 d3 = vec2(-radius.x * 0.70710678, radius.y * 0.70710678);
       vec4 sum = sharp;
       float weight = 1.0;
       vec4 tap;
       tap = depthAwareTap(vUv + d0, centerDistance, centerCoc); sum += tap; weight += tap.a;
-      tap = depthAwareTap(vUv + d1, centerDistance, centerCoc); sum += tap; weight += tap.a;
       tap = depthAwareTap(vUv + d2, centerDistance, centerCoc); sum += tap; weight += tap.a;
-      tap = depthAwareTap(vUv + d3, centerDistance, centerCoc); sum += tap; weight += tap.a;
       tap = depthAwareTap(vUv - d0, centerDistance, centerCoc); sum += tap; weight += tap.a;
-      tap = depthAwareTap(vUv - d1, centerDistance, centerCoc); sum += tap; weight += tap.a;
       tap = depthAwareTap(vUv - d2, centerDistance, centerCoc); sum += tap; weight += tap.a;
-      tap = depthAwareTap(vUv - d3, centerDistance, centerCoc); sum += tap; weight += tap.a;
       gl_FragColor = vec4(sum.rgb / max(weight, 1.0), 1.0);
     }
   `
@@ -158,7 +153,8 @@ class FastDofPass extends Pass {
     this.depthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     this.depthMaterial.blending = THREE.NoBlending;
     this.depthMaterial.toneMapped = false;
-    this.depthTarget = new THREE.WebGLRenderTarget(360, 640, {
+    // Quarter-resolution depth keeps the lightweight blur pass from paying full-scene cost at output resolution.
+    this.depthTarget = new THREE.WebGLRenderTarget(180, 320, {
       minFilter: THREE.NearestFilter,
       magFilter: THREE.NearestFilter,
       format: THREE.RGBAFormat,
@@ -193,7 +189,7 @@ class FastDofPass extends Pass {
   }
 
   setSize(width, height) {
-    this.depthTarget.setSize(Math.max(1, Math.round(width * .5)), Math.max(1, Math.round(height * .5)));
+    this.depthTarget.setSize(Math.max(1, Math.round(width * .25)), Math.max(1, Math.round(height * .25)));
     this.material.uniforms.uAspect.value = width / Math.max(height, 1);
   }
 
@@ -245,6 +241,41 @@ export function createPost(renderer, scene, camera, opts = {}) {
   }
   if (opts.bloom !== false) {
     bloomPass = new UnrealBloomPass(new THREE.Vector2(360, 640), opts.bloomStrength ?? .35, .30, opts.bloomThreshold ?? .95);
+    // Keep the two finest bloom scales; the broader mips add costly blur passes at this portrait output size.
+    const bloomMipCount = Math.min(2, bloomPass.nMips);
+    if (bloomMipCount < bloomPass.nMips) {
+      for (let i = bloomMipCount; i < bloomPass.nMips; i++) {
+        bloomPass.renderTargetsHorizontal[i].dispose();
+        bloomPass.renderTargetsVertical[i].dispose();
+        bloomPass.separableBlurMaterials[i].dispose();
+      }
+      bloomPass.renderTargetsHorizontal.length = bloomMipCount;
+      bloomPass.renderTargetsVertical.length = bloomMipCount;
+      bloomPass.separableBlurMaterials.length = bloomMipCount;
+      bloomPass.nMips = bloomMipCount;
+      const previousComposite = bloomPass.compositeMaterial;
+      bloomPass.compositeMaterial = bloomPass.getCompositeMaterial(bloomMipCount);
+      const bloomTerms = Array.from({ length: bloomMipCount }, (_, i) =>
+        `lerpBloomFactor(bloomFactors[${i}]) * vec4(bloomTintColors[${i}], 1.0) * texture2D(blurTexture${i + 1}, vUv)`
+      ).join(' + ');
+      const compositeShader = bloomPass.compositeMaterial.fragmentShader;
+      const expressionStart = compositeShader.indexOf('gl_FragColor = bloomStrength * (');
+      const expressionEnd = compositeShader.indexOf(';', expressionStart);
+      if (expressionStart === -1 || expressionEnd === -1) throw new Error('Could not configure reduced bloom composite shader');
+      bloomPass.compositeMaterial.fragmentShader = `${compositeShader.slice(0, expressionStart)}gl_FragColor = bloomStrength * ( ${bloomTerms} );${compositeShader.slice(expressionEnd + 1)}`;
+      bloomPass.compositeMaterial.needsUpdate = true;
+      previousComposite.dispose();
+      const factors = [1.0, 0.8, 0.6].slice(0, bloomMipCount);
+      const tints = Array.from({ length: bloomMipCount }, () => new THREE.Vector3(1, 1, 1));
+      for (let i = 0; i < bloomMipCount; i++) {
+        bloomPass.compositeMaterial.uniforms[`blurTexture${i + 1}`].value = bloomPass.renderTargetsVertical[i].texture;
+      }
+      bloomPass.bloomTintColors = tints;
+      bloomPass.compositeMaterial.uniforms.bloomStrength.value = opts.bloomStrength ?? .35;
+      bloomPass.compositeMaterial.uniforms.bloomRadius.value = bloomPass.radius;
+      bloomPass.compositeMaterial.uniforms.bloomFactors.value = factors;
+      bloomPass.compositeMaterial.uniforms.bloomTintColors.value = tints;
+    }
     bloomPass.materialHighPassFilter.fragmentShader = `
       uniform sampler2D tDiffuse;
       uniform vec3 defaultColor;
@@ -263,7 +294,7 @@ export function createPost(renderer, scene, camera, opts = {}) {
       }
     `;
     const setBloomSize = bloomPass.setSize.bind(bloomPass);
-    bloomPass.setSize = (width, height) => setBloomSize(Math.max(1, Math.round(width * .5)), Math.max(1, Math.round(height * .5)));
+    bloomPass.setSize = (width, height) => setBloomSize(Math.max(1, Math.round(width * .25)), Math.max(1, Math.round(height * .25)));
     passes.push(bloomPass);
     effects.push(bloomPass);
   }
@@ -318,6 +349,11 @@ export function createPost(renderer, scene, camera, opts = {}) {
     setFocus(worldPoint) {
       if (!worldPoint?.isVector3) throw new TypeError('setFocus expects a THREE.Vector3 world point');
       updateFocus(worldPoint);
+    },
+    setDofEnabled(enabled) {
+      const active = Boolean(enabled);
+      if (dofPass) dofPass.enabled = active;
+      if (gradePass && dofPass) gradePass.uniforms.uUseFocusMask.value = active ? 1.0 : 0.0;
     },
     dispose() {
       composer.dispose();
