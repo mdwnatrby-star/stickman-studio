@@ -9,7 +9,9 @@
     "proof:character": "node tools/character-proof.mjs",
     "proof:character:concepts": "node tools/character-proof.mjs --concepts",
     "proof:character:003": "node tools/character-003-proof.mjs",
-    "proof:character:003:poses": "node tools/character-003-motion-proof.mjs"
+    "proof:character:003:poses": "node tools/character-003-motion-proof.mjs",
+    "proof:character:003:dot": "node tools/character-003-dot-refinement-proof.mjs",
+    "proof:character:003:dot:clip": "node tools/character-003-dot-walk-clip.mjs"
   },
   "dependencies": {
     "puppeteer-core": "^23.11.1",

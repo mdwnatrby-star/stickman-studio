@@ -5,10 +5,10 @@ const designs = {
     title: 'DOT · THE CURIOUS COMMA',
     palette: { outline: '#392d2a', skin: '#f4c9a7', shirt: '#e87957', accent: '#efbd54', hair: '#684638', cheek: '#e9947e' },
     // One closed, hand-drawn outside contour: head, neck bridge, arms, mitten nubs, body, and legs.
-    silhouette: 'M151 42 C132 34 115 51 111 77 C105 111 115 143 138 162 C145 169 154 174 164 178 L158 191 C142 190 130 195 119 204 C105 212 98 228 90 244 C82 260 68 271 61 280 C54 288 45 284 42 277 C39 270 44 263 51 260 C40 258 34 265 36 275 C38 289 49 295 62 292 C76 290 87 278 98 267 C94 294 101 319 115 337 L103 397 C98 434 97 468 92 500 C89 513 78 519 68 526 C58 533 63 543 78 545 L123 545 C139 544 144 535 136 526 C130 519 124 514 123 501 L145 411 C150 389 156 374 164 368 C175 378 181 395 185 418 L203 502 C202 515 193 522 187 531 C182 540 190 546 205 547 L247 546 C262 545 267 537 260 529 C254 521 243 516 240 502 L228 397 L230 338 C244 325 250 306 249 282 C266 265 279 244 293 226 C303 214 309 201 317 189 C322 182 331 182 336 187 C342 192 338 202 331 207 C342 210 350 203 351 194 C352 182 342 173 330 171 C317 169 307 178 299 190 C287 207 275 221 259 228 L249 204 C242 195 231 191 219 190 L214 174 C237 158 250 129 248 96 C247 63 226 40 196 36 C180 33 163 35 151 42 Z',
+    silhouette: 'M151 42 C132 34 115 51 111 77 C105 111 115 143 138 162 C145 169 154 174 164 178 L158 191 C142 190 130 195 119 204 C105 212 98 228 90 244 C82 260 68 271 61 280 C54 287 43 286 39 279 C35 272 39 264 46 262 C54 260 60 265 60 271 C60 277 56 280 51 281 C66 282 83 273 98 267 C94 294 101 319 115 337 L103 397 C98 434 97 468 92 500 C89 513 78 519 68 526 C58 533 63 543 78 545 L123 545 C139 544 144 535 136 526 C130 519 124 514 123 501 L145 411 C150 389 156 374 164 368 C175 378 181 395 185 418 L203 502 C202 515 193 522 187 531 C182 540 190 546 205 547 L247 546 C262 545 267 537 260 529 C254 521 243 516 240 502 L228 397 L230 338 C244 325 250 306 249 282 C266 265 279 244 293 226 C303 214 309 201 317 189 C322 182 332 181 339 186 C348 193 346 204 338 210 C328 216 317 209 319 199 C320 194 324 190 329 188 C317 198 308 216 299 226 C286 224 272 228 259 228 L249 204 C242 195 231 191 219 190 L214 174 C237 158 250 129 248 96 C247 63 226 40 196 36 C180 33 163 35 151 42 Z',
     skinRegions: 'M151 42 C132 34 115 51 111 77 C105 111 115 143 138 162 C145 169 154 174 164 178 L158 191 C177 199 202 199 215 188 L214 174 C237 158 250 129 248 96 C247 63 226 40 196 36 C180 33 163 35 151 42 Z',
-    hair: 'M116 78 C117 51 133 34 155 38 C173 29 203 34 220 47 C210 48 199 49 187 47 C173 44 161 46 151 54 C141 62 132 70 116 78 Z',
-    face: { eyes: [[151,104,5.3],[196,101,5]], brows: ['M139 91 Q151 83 162 89','M185 86 Q196 80 205 86'], mouth: 'M160 133 Q171 141 184 130 Q189 126 192 125', cheek: [[137,120],[210,117]] }
+    hair: 'M116 78 C116 50 132 34 155 38 C174 28 203 34 221 48 C206 47 196 47 185 51 C174 55 166 61 157 70 C147 81 136 89 121 94 C118 89 116 84 116 78 Z',
+    face: { eyes: [[151,104,6.7],[196,101,6.3]], brows: ['M138 91 Q151 80 164 87','M183 85 Q196 77 207 84'], mouth: 'M158 132 Q170 141 183 131 Q189 125 194 122', cheek: [[137,120],[210,117]] }
   },
   nori: {
     title: 'NORI · THE SOFT HILL',
@@ -30,7 +30,7 @@ const designs = {
 
 const pathFor = (value) => new Path2D(value);
 
-function faceMarks(ctx, face, palette) {
+function faceMarks(ctx, face, palette, looking = false, expressive = false) {
   ctx.save();
   ctx.fillStyle = palette.cheek;
   for (const [x, y] of face.cheek) {
@@ -41,9 +41,9 @@ function faceMarks(ctx, face, palette) {
     ctx.stroke(pathFor(brow));
   }
   for (const [x, y, r] of face.eyes) {
-    ctx.fillStyle = '#fff8e9'; ctx.beginPath(); ctx.ellipse(x, y, r * .82, r * 1.22, -.1, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = palette.outline; ctx.beginPath(); ctx.ellipse(x + .8, y + .8, r * .43, r * .68, -.1, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x - 1, y - 1.1, 1.2, 1.5, -.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff8e9'; ctx.beginPath(); ctx.ellipse(x, y, r * (expressive ? .88 : .82), r * 1.22, -.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = palette.outline; ctx.beginPath(); ctx.ellipse(x + (looking ? 2.0 : .8), y + (looking ? -.2 : .8), r * (expressive ? .58 : .43), r * (expressive ? .78 : .68), -.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x + (looking ? .4 : -1), y - 1.1, expressive ? 1.35 : 1.2, expressive ? 1.6 : 1.5, -.1, 0, Math.PI * 2); ctx.fill();
   }
   ctx.beginPath(); ctx.strokeStyle = palette.outline; ctx.lineWidth = 2.7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.stroke(pathFor(face.mouth));
@@ -61,12 +61,23 @@ function paintCharacter(ctx, design, silhouette = false, poseDrawing = null, out
     ctx.save(); ctx.clip(contour);
     ctx.fillStyle = p.skin;
     ctx.fill(pathFor(poseDrawing?.skinRegions || design.skinRegions));
+    if (design === designs.dot) {
+      const sit = poseDrawing?.name === 'sit';
+      ctx.fillStyle = '#bd5945';
+      ctx.fillRect(0, sit ? 319 : 337, 390, 240);
+      // A crisp curved hem makes the shirt and trousers read as separate garments without splitting the contour.
+      ctx.beginPath(); ctx.strokeStyle = '#a94e3d'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+      ctx.moveTo(111, sit ? 319 : 337); ctx.quadraticCurveTo(166, sit ? 330 : 347, 226, sit ? 319 : 337); ctx.stroke();
+    }
     ctx.fillStyle = p.accent;
-    if (design === designs.dot) ctx.fill(pathFor('M116 280 Q128 270 141 279 L140 293 Q128 298 116 290 Z'));
     if (design === designs.nori) ctx.fill(pathFor('M121 292 Q139 284 150 292 Q145 303 127 304 Z'));
     if (design === designs.zip) ctx.fill(pathFor('M139 251 Q149 246 157 252 L154 275 Q145 279 137 269 Z'));
     ctx.fillStyle = p.hair; ctx.fill(pathFor(design.hair));
-    faceMarks(ctx, design.face, p);
+    faceMarks(ctx, design.face, p, design === designs.dot && poseDrawing?.name === 'point', design === designs.dot);
+    if (design === designs.dot) {
+      ctx.beginPath(); ctx.strokeStyle = '#ad5945'; ctx.lineWidth = 2.7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.moveTo(158, 190); ctx.quadraticCurveTo(174, 201, 189, 191); ctx.stroke();
+    }
     if (design === designs.nori) {
       ctx.fillStyle = 'rgba(242,217,159,.9)'; ctx.fill(pathFor('M151 174 Q169 181 190 174 L193 181 Q171 190 149 181 Z'));
     }
@@ -74,6 +85,15 @@ function paintCharacter(ctx, design, silhouette = false, poseDrawing = null, out
       ctx.strokeStyle = p.accent; ctx.lineWidth = 3; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.stroke(pathFor('M230 202 Q238 198 243 190'));
       ctx.beginPath(); ctx.stroke(pathFor('M249 183 Q256 181 260 175'));
+    }
+    if (design === designs.dot && poseDrawing?.name !== 'point') {
+      const handCreases = poseDrawing?.name === 'sit'
+        ? ['M132 273 Q135 269 139 272', 'M236 272 Q239 268 243 271']
+        : poseDrawing?.name === 'walk' || poseDrawing?.name === 'walk-cycle'
+          ? ['M39 273 Q43 269 47 272', 'M300 246 Q304 242 308 245']
+          : ['M43 272 Q47 268 52 271', 'M332 197 Q336 193 340 196'];
+      ctx.beginPath(); ctx.strokeStyle = 'rgba(57,45,42,.62)'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+      for (const crease of handCreases) ctx.stroke(pathFor(crease));
     }
     ctx.restore();
     // One and only one stroke traces the complete, connected character outline.
@@ -92,7 +112,8 @@ export function renderCharacter003(canvas, id, view = 'front', silhouette = fals
   ctx.fillStyle = '#f0e5d5'; ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = 'rgba(55,47,42,.74)'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.font = '650 17px system-ui, sans-serif'; ctx.letterSpacing = '2.3px';
-  const poseTag = pose === 'front' ? '' : ` · ${pose.toUpperCase()}`;
+  const cycleLabel = /^walk-cycle-(\d)$/.exec(pose);
+  const poseTag = pose === 'front' ? '' : cycleLabel ? ' · WALK CYCLE' : ` · ${pose.toUpperCase()}`;
   ctx.fillText(`CHARACTER 003 · ${design.title}${poseTag}${silhouette ? ' · SILHOUETTE' : ''}`, width / 2, 30, width - 32);
   ctx.save();
   let outputScale = 1.42;
@@ -107,6 +128,9 @@ export function renderCharacter003(canvas, id, view = 'front', silhouette = fals
     ctx.translate(width / 2 - 180 * scale, pose === 'sit' ? 300 : 247);
     ctx.scale(scale, scale);
   }
+  ctx.translate(0, poseDrawing?.bob || 0);
+  if (poseDrawing?.mirror) { ctx.translate(180, 0); ctx.scale(-1, 1); ctx.translate(-180, 0); }
+  if (poseDrawing?.name === 'point') ctx.transform(1, 0, -.025, 1, 0, 0);
   paintCharacter(ctx, design, silhouette, poseDrawing, outputScale);
   ctx.restore();
   return { width, height, title: design.title, pose };

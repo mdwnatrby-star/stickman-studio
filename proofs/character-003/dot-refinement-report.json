@@ -1,0 +1,135 @@
+{
+  "task": "Character 003 / Dot refinement and six fully drawn walk-cycle silhouettes",
+  "renderer": "Canvas 2D; each walk phase is one continuous closed outer Path2D; no rig or part interpolation",
+  "frameSize": "720x1280",
+  "clip": {
+    "frames": 6,
+    "fps": 6,
+    "loopCount": 2,
+    "codec": "H.264",
+    "path": "proofs/character-003/clips/dot-walk.mp4"
+  },
+  "frames": [
+    {
+      "name": "front",
+      "path": "proofs/character-003/dot-front.png",
+      "renderMs": 2,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 214.8439377575339,
+      "blownPercent": 0.028103298611111112,
+      "darkPixelPercent": 0
+    },
+    {
+      "name": "face-close-up",
+      "path": "proofs/character-003/dot-face-close-up.png",
+      "renderMs": 2,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 184.9655867647636,
+      "blownPercent": 0.2277560763888889,
+      "darkPixelPercent": 0
+    },
+    {
+      "name": "walk",
+      "path": "proofs/character-003/poses/dot-walk.png",
+      "renderMs": 1,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 216.76442010495677,
+      "blownPercent": 0.028103298611111112,
+      "darkPixelPercent": 0
+    },
+    {
+      "name": "point",
+      "path": "proofs/character-003/poses/dot-point.png",
+      "renderMs": 2,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 216.3317831618211,
+      "blownPercent": 0.030164930555555556,
+      "darkPixelPercent": 0
+    },
+    {
+      "name": "sit",
+      "path": "proofs/character-003/poses/dot-sit.png",
+      "renderMs": 2,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 220.16004101721407,
+      "blownPercent": 0.03233506944444445,
+      "darkPixelPercent": 0
+    },
+    {
+      "name": "walk-cycle-0",
+      "path": "proofs/character-003/clips/dot-walk-frame-01.png",
+      "renderMs": 2,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 216.72369783629273,
+      "blownPercent": 0.028103298611111112,
+      "darkPixelPercent": 0
+    },
+    {
+      "name": "walk-cycle-1",
+      "path": "proofs/character-003/clips/dot-walk-frame-02.png",
+      "renderMs": 2,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 216.72598903353915,
+      "blownPercent": 0.027126736111111112,
+      "darkPixelPercent": 0
+    },
+    {
+      "name": "walk-cycle-2",
+      "path": "proofs/character-003/clips/dot-walk-frame-03.png",
+      "renderMs": 2,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 216.7240604233148,
+      "blownPercent": 0.028428819444444444,
+      "darkPixelPercent": 0
+    },
+    {
+      "name": "walk-cycle-3",
+      "path": "proofs/character-003/clips/dot-walk-frame-04.png",
+      "renderMs": 2,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 216.7263224341469,
+      "blownPercent": 0.027126736111111112,
+      "darkPixelPercent": 0
+    },
+    {
+      "name": "walk-cycle-4",
+      "path": "proofs/character-003/clips/dot-walk-frame-05.png",
+      "renderMs": 1,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 216.72366855720443,
+      "blownPercent": 0.028428819444444444,
+      "darkPixelPercent": 0
+    },
+    {
+      "name": "walk-cycle-5",
+      "path": "proofs/character-003/clips/dot-walk-frame-06.png",
+      "renderMs": 2,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 216.72427976488703,
+      "blownPercent": 0.028103298611111112,
+      "darkPixelPercent": 0
+    }
+  ],
+  "gates": {
+    "maxFrameMs": 700,
+    "maxBlownPercent": 12
+  },
+  "failures": [],
+  "environment": {
+    "hostname": "e2b.local",
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v22.22.3"
+  }
+}

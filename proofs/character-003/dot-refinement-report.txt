@@ -1,0 +1,16 @@
+Character 003 — refined Dot (local proof measurements)
+Drawings: full-body front, face close-up, WALK, POINT, SIT, and six complete one-contour walk-cycle drawings with discrete opposite contacts and whole-character head/body bob; no rig or part interpolation.
+Frames: 720x1280. Clip target: 6 fps, two loops, H.264 MP4.
+Environment: e2b.local (linux x64, Node v22.22.3)
+front: 2ms; blown=0.028%
+face-close-up: 2ms; blown=0.228%
+walk: 1ms; blown=0.028%
+point: 2ms; blown=0.030%
+sit: 2ms; blown=0.032%
+walk-cycle-0: 2ms; blown=0.028%
+walk-cycle-1: 2ms; blown=0.027%
+walk-cycle-2: 2ms; blown=0.028%
+walk-cycle-3: 2ms; blown=0.027%
+walk-cycle-4: 1ms; blown=0.028%
+walk-cycle-5: 2ms; blown=0.028%
+Gate result: PASS

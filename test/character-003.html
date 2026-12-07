@@ -12,7 +12,7 @@
 <script type="module">
 import { renderCharacter003, character003Directions } from '/src/character-003-concepts.js';
 const canvas=document.querySelector('#stage');
-window.renderCharacter003=(id,view='front',silhouette=false)=>renderCharacter003(canvas,id,view,silhouette);
+window.renderCharacter003=(id,view='front',silhouette=false,pose='front')=>renderCharacter003(canvas,id,view,silhouette,pose);
 window.measureCharacter003=(id,view='front',silhouette=false)=>{const start=performance.now();window.renderCharacter003(id,view,silhouette);return performance.now()-start};
 window.renderCharacter003Pose=(id,pose,silhouette=false)=>renderCharacter003(canvas,id,'front',silhouette,pose);
 window.measureCharacter003Pose=(id,pose,silhouette=false)=>{const start=performance.now();window.renderCharacter003Pose(id,pose,silhouette);return performance.now()-start};
