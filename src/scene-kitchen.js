@@ -177,8 +177,8 @@ function makeWindow(scene, mats) {
   const moon = new THREE.Mesh(new THREE.SphereGeometry(.16, 24, 16), mats.moon);
   moon.name = 'pale moon'; moon.position.set(.47, .22, .04); windowGroup.add(moon);
   const random = seeded(88);
-  for (let i = 0; i < 18; i++) {
-    const star = new THREE.Mesh(new THREE.SphereGeometry(.009 + random() * .008, 8, 6), mats.star);
+  for (let i = 0; i < 14; i++) {
+    const star = new THREE.Mesh(new THREE.SphereGeometry(.006, 6, 4), mats.star);
     star.position.set(-.68 + random() * 1.36, -.40 + random() * .85, .035);
     windowGroup.add(star);
   }
@@ -283,8 +283,8 @@ export function createKitchenScene(renderer, options = {}) {
     fridge: new THREE.MeshStandardMaterial({ color: 0x8c9ba0, metalness: .46, roughness: .29 }),
     fridgeDoor: new THREE.MeshStandardMaterial({ color: 0x87979d, metalness: .52, roughness: .26 }),
     fridgeInterior: new THREE.MeshStandardMaterial({ color: 0x15282d, metalness: .05, roughness: .6 }),
-    fridgeLiner: new THREE.MeshStandardMaterial({ color: 0x7795a0, emissive: 0x4c91ad, emissiveIntensity: .30, roughness: .45 }),
-    fridgeLED: new THREE.MeshBasicMaterial({ color: 0xc6f3ff, toneMapped: false }),
+    fridgeLiner: new THREE.MeshStandardMaterial({ color: 0x7795a0, emissive: 0x4c91ad, emissiveIntensity: .18, roughness: .45 }),
+    fridgeLED: new THREE.MeshBasicMaterial({ color: 0x9fd8ee, toneMapped: true }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0xa6c3c5, roughness: .17, metalness: .06, transparent: true, opacity: .48, depthWrite: false }),
     chrome: new THREE.MeshStandardMaterial({ color: 0x829091, metalness: .72, roughness: .23 }),
     handle: new THREE.MeshStandardMaterial({ color: 0xafa78d, metalness: .65, roughness: .26 }),
@@ -294,7 +294,7 @@ export function createKitchenScene(renderer, options = {}) {
     windowGlass: new THREE.MeshStandardMaterial({ color: 0x081b31, emissive: 0x14283b, emissiveIntensity: .34, roughness: .28 }),
     windowTrim: new THREE.MeshStandardMaterial({ color: 0x353a34, roughness: .68 }),
     moon: new THREE.MeshStandardMaterial({ color: 0xd8dfd5, emissive: 0xaebbb0, emissiveIntensity: .8, roughness: .8 }),
-    star: new THREE.MeshBasicMaterial({ color: 0x9bb7c4 }),
+    star: new THREE.MeshBasicMaterial({ color: 0x6f8d99 }),
     ceramic: new THREE.MeshPhysicalMaterial({ color: 0x7d9b9a, roughness: .28, clearcoat: .28 }),
     appleRed: new THREE.MeshStandardMaterial({ color: 0x9e4935, roughness: .3 }),
     appleGreen: new THREE.MeshStandardMaterial({ color: 0x73834b, roughness: .32 }),
@@ -345,47 +345,39 @@ export function createKitchenScene(renderer, options = {}) {
   box(scene, 'hanging linen tea towel', [.27, .44, .025], [.70, 1.66, -3.36], mats.noteBlue, .018, false);
   for (let i = 0; i < 3; i++) box(scene, 'tea towel stripe', [.26, .018, .009], [.70, 1.73 - i * .075, -3.34], mats.cabinetInset, .004, false, false);
 
-  // The face-down cone is a restrained volumetric cue; the real spotlight supplies the illumination and shadow.
-  const source = V(-1.01, 1.76, -1.87);
-  const beamEnd = V(-.18, .10, .68);
-  const beamAxis = source.clone().sub(beamEnd).normalize();
-  const beamLength = source.distanceTo(beamEnd);
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.055, .72, beamLength, 32, 1, true), new THREE.MeshBasicMaterial({
-    color: 0x9cd8fa, transparent: true, opacity: .075, depthWrite: false, side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending, toneMapped: false
-  }));
-  beam.name = 'soft visible refrigerator light cone';
-  beam.position.copy(source).add(beamEnd).multiplyScalar(.5);
-  beam.quaternion.setFromUnitVectors(V(0, 1, 0), beamAxis);
-  scene.add(beam);
-  const innerBeam = new THREE.Mesh(new THREE.CylinderGeometry(.025, .43, beamLength * .92, 28, 1, true), new THREE.MeshBasicMaterial({
-    color: 0xb8e7ff, transparent: true, opacity: .038, depthWrite: false, side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending, toneMapped: false
-  }));
-  innerBeam.name = 'inner fridge beam'; innerBeam.position.copy(beam.position); innerBeam.quaternion.copy(beam.quaternion); scene.add(innerBeam);
-
-  const fridgeLight = new THREE.SpotLight(0xc9e6ff, 125, 7.5, .62, .68, 2);
+  // The fridge's real spotlight is the only strong source; it aims through the face toward the requested chest target.
+  const source = V(-1.15, 2.05, -2.16);
+  const fridgeLight = new THREE.SpotLight(0xc9e6ff, 55, 7.5, .78, .92, 2);
   fridgeLight.name = 'strong cool refrigerator spotlight';
   fridgeLight.position.copy(source); fridgeLight.castShadow = true;
   fridgeLight.shadow.mapSize.set(512, 512); fridgeLight.shadow.camera.near = .08; fridgeLight.shadow.camera.far = 8;
   fridgeLight.shadow.bias = -.00018; fridgeLight.shadow.normalBias = .025; fridgeLight.shadow.radius = 5;
-  const lightTarget = new THREE.Object3D(); lightTarget.name = 'fridge beam target'; lightTarget.position.set(-.10, 1.32, .22); scene.add(lightTarget); fridgeLight.target = lightTarget; scene.add(fridgeLight);
-  const fridgeFill = new THREE.PointLight(0xb9e5ff, 12, 3.1, 2);
+  const lightTarget = new THREE.Object3D(); lightTarget.name = 'fridge spotlight target'; lightTarget.position.set(-.45, 1.55, -1.45); scene.add(lightTarget); fridgeLight.target = lightTarget; scene.add(fridgeLight);
+  const fridgeFill = new THREE.PointLight(0xb9e5ff, 1.0, 3.1, 2);
   fridgeFill.name = 'refrigerator interior spill'; fridgeFill.position.set(-1.02, 1.48, -1.76); scene.add(fridgeFill);
-  const moonFill = new THREE.PointLight(0x9d876d, 1.05, 6, 2);
-  moonFill.name = 'dim window moon fill'; moonFill.position.set(1.28, 2.38, -3.12); scene.add(moonFill);
-  const ambient = new THREE.HemisphereLight(0x68818a, 0x101b1b, .30); ambient.name = 'deep teal ambient'; scene.add(ambient);
-  const bounce = new THREE.PointLight(0x456a70, .6, 5, 2); bounce.position.set(2.8, 1.9, -2.4); scene.add(bounce);
+  const moonFill = new THREE.PointLight(0x9d876d, 3, 6, 2);
+  moonFill.name = 'dim warm window moon fill'; moonFill.position.set(1.28, 2.38, -3.12); scene.add(moonFill);
+  const ambient = new THREE.HemisphereLight(0x68818a, 0x101b1b, .55); ambient.name = 'deep teal ambient'; scene.add(ambient);
+  const bounce = new THREE.PointLight(0x456a70, 1.1, 5, 2); bounce.position.set(2.8, 1.9, -2.4); scene.add(bounce);
 
   const character = createCharacter({ seed: options.characterSeed ?? 17 });
-  character.root.position.set(-.02, 0, .34);
+  character.root.position.set(-.55, 0, -1.55);
+  character.root.rotation.y = -2.2;
   scene.add(character.root);
+  const fridgeOpening = V(-1.02, 1.55, -1.95);
+  const characterForward = V(0, 0, 1).applyQuaternion(character.root.quaternion).normalize();
+  const towardFridge = fridgeOpening.clone().sub(V(character.root.position.x, 1.55, character.root.position.z)).setY(0).normalize();
+  const facingDot = characterForward.dot(towardFridge);
+  if (facingDot <= .8) throw new Error(`Character must face the refrigerator opening (forward dot ${facingDot.toFixed(3)})`);
+  const rig = character.root.children[0];
+  const headPivot = rig.children.find(child => child.isGroup && Math.abs(child.position.y - 2.20) < .001);
+  if (!headPivot) throw new Error('Could not locate the character head pivot for tracked focus');
 
   const camera = new THREE.PerspectiveCamera(43, 720 / 1280, .08, 40);
-  camera.position.set(-.04, 2.45, 8.35);
+  camera.position.set(2.6, 1.75, 1.6);
   const post = createPost(renderer, scene, camera, {
-    bloomStrength: options.bloomStrength ?? .32,
-    bloomThreshold: options.bloomThreshold ?? .94,
+    bloomStrength: options.bloomStrength ?? .28,
+    bloomThreshold: options.bloomThreshold ?? .985,
     aperture: options.aperture ?? .04,
     maxBlur: options.maxBlur ?? .0045,
     focusTolerance: options.focusTolerance ?? .16,
@@ -396,23 +388,51 @@ export function createKitchenScene(renderer, options = {}) {
   const faceFocus = V();
   const cameraTarget = V();
   const handSeed = random() * Math.PI * 2;
-  const anticipationPose = { ...poses.idle, head: [-.055, .025, .035] };
-  const curiousPose = { ...poses['leaning-forward-curious'], head: [-.14, .055, .01], shoulders: [[-.22, -.30], [.10, .06]], elbows: [.23, -.13] };
+  const restPose = {
+    ...poses.idle,
+    shoulders: poses.idle.shoulders.map(arm => arm.slice()),
+    elbows: poses.idle.elbows.slice()
+  };
+  const leaningPose = {
+    ...poses['leaning-forward-curious'],
+    head: [-.14, 0, .01],
+    shoulders: [poses['leaning-forward-curious'].shoulders[0].slice(), [-.45, .10]],
+    elbows: [poses['leaning-forward-curious'].elbows[0], .45]
+  };
+  const mixPair = (a, b, t) => a.map((value, index) => THREE.MathUtils.lerp(value, b[index], t));
+  const mixPose = (a, b, t) => ({
+    shoulders: a.shoulders.map((value, index) => mixPair(value, b.shoulders[index], t)),
+    hips: a.hips.map((value, index) => mixPair(value, b.hips[index], t)),
+    elbows: mixPair(a.elbows, b.elbows, t),
+    knees: mixPair(a.knees, b.knees, t),
+    head: mixPair(a.head, b.head, t),
+    lean: THREE.MathUtils.lerp(a.lean, b.lean, t),
+    twist: THREE.MathUtils.lerp(a.twist, b.twist, t),
+    weight: THREE.MathUtils.lerp(a.weight, b.weight, t)
+  });
 
   function evaluate(time = 0) {
     const t = Number.isFinite(time) ? Math.max(0, Math.min(5, time)) : 0;
     const doorOpen = smoothstep(.08, 1.18, t);
-    fridge.hinge.rotation.y = THREE.MathUtils.lerp(.30, Math.PI * .64, doorOpen);
+    fridge.hinge.rotation.y = THREE.MathUtils.lerp(25 * Math.PI / 180, Math.PI * .64, doorOpen);
     // Slight post-open door rebound stays deterministic when the timeline is scrubbed.
     fridge.hinge.rotation.y += Math.sin(t * 4.2 + handSeed) * .012 * doorOpen * (1 - smoothstep(1.0, 1.65, t));
-    fridgeFill.intensity = 7 + doorOpen * 7;
-    fridgeLight.intensity = 98 + doorOpen * 35;
+    fridgeFill.intensity = 1 + doorOpen;
+    fridgeLight.intensity = 55 + 20 * doorOpen;
 
-    const lean = smoothstep(1.0, 3.15, t);
-    const anticipation = smoothstep(.48, 1.16, t) * (1 - smoothstep(1.35, 2.0, t));
-    const poseStart = anticipation ? anticipationPose : poses.idle;
-    const eyeWiden = smoothstep(.55, 1.25, t) * (1 - smoothstep(2.25, 2.95, t));
-    const guilty = smoothstep(3.15, 4.45, t);
+    const lean = smoothstep(.85, 3.1, t);
+    const anticipation = smoothstep(.40, .95, t) * (1 - smoothstep(1.2, 1.8, t));
+    const bodyPose = mixPose(poses.idle, leaningPose, lean);
+    const armBlend = doorOpen;
+    bodyPose.shoulders[1] = mixPair(restPose.shoulders[1], leaningPose.shoulders[1], armBlend);
+    bodyPose.elbows[1] = THREE.MathUtils.lerp(restPose.elbows[1], leaningPose.elbows[1], armBlend);
+    bodyPose.head[0] -= .07 * anticipation;
+    // The torso faces the refrigerator while the head gradually turns over a shoulder to meet the camera.
+    bodyPose.head[1] = 2.8 * smoothstep(2.8, 3.3, t);
+    bodyPose.head[2] += .035 * smoothstep(3.0, 3.5, t);
+
+    const eyeWiden = smoothstep(.45, 1.2, t) * (1 - smoothstep(2.25, 2.9, t));
+    const guilty = smoothstep(3.05, 4.1, t);
     const expression = {
       smile: .16 * guilty,
       open: .22 * eyeWiden * (1 - guilty),
@@ -423,32 +443,33 @@ export function createKitchenScene(renderer, options = {}) {
       eye: 1 + .23 * eyeWiden - .07 * guilty,
       cheek: .16 + .035 * guilty
     };
-    const glance = smoothstep(2.7, 3.55, t);
-    const lookTarget = V(THREE.MathUtils.lerp(-1.00, .70, glance), 2.18, THREE.MathUtils.lerp(-1.75, .10, glance));
-    character.evaluate(t, { pose: poseStart, poseB: curiousPose, blend: Math.min(.98, lean * .96 + anticipation * .045), expression, lookAt: lookTarget });
+    const glance = smoothstep(2.95, 3.3, t);
+    const lookTarget = V(THREE.MathUtils.lerp(-1.00, .76, glance), THREE.MathUtils.lerp(1.65, 1.63, glance), THREE.MathUtils.lerp(-2.25, -.06, glance));
+    character.evaluate(t, { pose: bodyPose, expression, lookAt: lookTarget });
 
     const push = smoothstep(0, 4, t);
     const swayPhase = t * 1.25 + handSeed;
     camera.position.set(
-      THREE.MathUtils.lerp(-.04, -.10, push) + Math.sin(swayPhase) * .004,
-      THREE.MathUtils.lerp(2.45, 2.00, push) + Math.cos(swayPhase * .83) * .004,
-      THREE.MathUtils.lerp(8.35, 5.35, push)
+      THREE.MathUtils.lerp(2.6, .55, push) + Math.sin(swayPhase) * .002,
+      THREE.MathUtils.lerp(1.75, 1.62, push) + Math.cos(swayPhase * .83) * .002,
+      THREE.MathUtils.lerp(1.6, -.25, push)
     );
     cameraTarget.set(
-      THREE.MathUtils.lerp(.02, -.12, push) + Math.sin(swayPhase * .71) * .004,
-      THREE.MathUtils.lerp(1.32, 1.42, push) + Math.cos(swayPhase) * .004,
-      .10
+      THREE.MathUtils.lerp(-.55, -.62, push) + Math.sin(swayPhase * .71) * .002,
+      THREE.MathUtils.lerp(1.35, 1.55, push) + Math.cos(swayPhase) * .002,
+      -1.55
     );
-    camera.fov = THREE.MathUtils.lerp(43, 35, push);
+    camera.fov = THREE.MathUtils.lerp(43, 32, push);
     camera.aspect = renderer.domElement.width / Math.max(renderer.domElement.height, 1);
     camera.lookAt(cameraTarget);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld(true);
     character.root.updateMatrixWorld(true);
-    faceFocus.copy(character.root.localToWorld(V(0, 2.20, .285)));
+    headPivot.updateMatrixWorld(true);
+    faceFocus.copy(headPivot.localToWorld(V(0, 0, .285)));
     post.setFocus(faceFocus);
     scene.updateMatrixWorld(true);
-    return { time: t, doorOpen, focus: faceFocus.clone() };
+    return { time: t, doorOpen, facingDot, focus: faceFocus.clone() };
   }
   scene.evaluate = evaluate;
   evaluate(0);
