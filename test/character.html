@@ -114,6 +114,20 @@ function readCanvasPixels() {
   gl.readPixels(0, 0, size.x, size.y, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
   return { pixels, width: size.x, height: size.y };
 }
+function meanLuma(pixels) {
+  let total = 0;
+  for (let i = 0; i < pixels.length; i += 4) total += .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2];
+  return total / (pixels.length / 4);
+}
+function bandMeanLuma(pixels, width, height, startFraction, endFraction) {
+  const y0 = Math.floor(height * startFraction), y1 = Math.floor(height * endFraction);
+  let total = 0, count = 0;
+  for (let y = y0; y < y1; y++) for (let x = 0; x < width; x++) {
+    const i = ((height - 1 - y) * width + x) * 4;
+    total += .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2]; count++;
+  }
+  return total / Math.max(1, count);
+}
 function brightestOnePercent(pixels) {
   const histogram = new Uint32Array(256);
   const count = pixels.length / 4;
@@ -139,19 +153,50 @@ window.finishPostCompare = () => {
   compareContext.drawImage(canvas, 720, 0);
   return compareCanvas.toDataURL('image/png');
 };
+window.facePixelBounds = () => {
+  camera.updateMatrixWorld(true);
+  character.root.updateMatrixWorld(true);
+  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+  const points = [];
+  for (const x of [-.34, .34]) for (const y of [-.31, .31]) {
+    const world = character.root.localToWorld(new THREE.Vector3(x, 2.20 + y, 0));
+    const projected = world.project(camera);
+    points.push([(projected.x * .5 + .5) * size.x, (.5 - projected.y * .5) * size.y]);
+  }
+  return {
+    x0: Math.max(0, Math.floor(Math.min(...points.map(p => p[0])))),
+    x1: Math.min(size.x, Math.ceil(Math.max(...points.map(p => p[0])))),
+    y0: Math.max(0, Math.floor(Math.min(...points.map(p => p[1])))),
+    y1: Math.min(size.y, Math.ceil(Math.max(...points.map(p => p[1]))))
+  };
+};
 window.beginPixelCompare = () => { rawComparePixels = readCanvasPixels(); };
-window.finishPixelCompare = () => {
+window.finishPixelCompare = (faceBox = null) => {
   const processed = readCanvasPixels();
   if (!rawComparePixels || rawComparePixels.pixels.length !== processed.pixels.length) throw new Error('Raw/post pixel dimensions differ');
-  let difference = 0;
+  let difference = 0, faceDifference = 0, faceChannels = 0;
   for (let i = 0; i < processed.pixels.length; i += 4) {
     difference += Math.abs(rawComparePixels.pixels[i] - processed.pixels[i]);
     difference += Math.abs(rawComparePixels.pixels[i + 1] - processed.pixels[i + 1]);
     difference += Math.abs(rawComparePixels.pixels[i + 2] - processed.pixels[i + 2]);
   }
-  const channelCount = processed.pixels.length / 4 * 3;
+  if (faceBox) for (let y = faceBox.y0; y < faceBox.y1; y++) for (let x = faceBox.x0; x < faceBox.x1; x++) {
+    const index = ((processed.height - 1 - y) * processed.width + x) * 4;
+    faceDifference += Math.abs(rawComparePixels.pixels[index] - processed.pixels[index]);
+    faceDifference += Math.abs(rawComparePixels.pixels[index + 1] - processed.pixels[index + 1]);
+    faceDifference += Math.abs(rawComparePixels.pixels[index + 2] - processed.pixels[index + 2]);
+    faceChannels += 3;
+  }
   const result = {
-    meanAbsoluteDifference: difference / channelCount,
+    meanAbsoluteDifference: difference / (processed.pixels.length / 4 * 3),
+    faceMeanAbsoluteDifference: faceChannels ? faceDifference / faceChannels : null,
+    faceBox,
+    rawMeanLuma: meanLuma(rawComparePixels.pixels),
+    postMeanLuma: meanLuma(processed.pixels),
+    rawSkyMeanLuma: bandMeanLuma(rawComparePixels.pixels, processed.width, processed.height, 0, .32),
+    postSkyMeanLuma: bandMeanLuma(processed.pixels, processed.width, processed.height, 0, .32),
+    rawFloorMeanLuma: bandMeanLuma(rawComparePixels.pixels, processed.width, processed.height, .82, 1),
+    postFloorMeanLuma: bandMeanLuma(processed.pixels, processed.width, processed.height, .82, 1),
     brightestOnePercentRawLuma: brightestOnePercent(rawComparePixels.pixels),
     brightestOnePercentPostLuma: brightestOnePercent(processed.pixels)
   };
@@ -159,23 +204,30 @@ window.finishPixelCompare = () => {
   return result;
 };
 window.createPostInstance = options => createPost(renderer, scene, camera, options);
-window.measurePostCase = (name, n = 3) => {
+window.measurePostCase = (name, n = 12) => {
   const settings = {
-    baseline: { bloom: false, dof: false, grade: false },
     bloom: { bloom: true, dof: false, grade: false },
     dof: { bloom: false, dof: true, grade: false },
     grade: { bloom: false, dof: false, grade: true },
     full: { bloom: true, dof: true, grade: true }
   }[name];
-  const post = createPost(renderer, scene, camera, settings);
-  character.root.updateMatrixWorld(true);
-  post.setFocus(character.root.localToWorld(new THREE.Vector3(0, 2.20, .30)));
+  const post = name === 'baseline' ? null : createPost(renderer, scene, camera, settings);
+  if (post) {
+    character.root.updateMatrixWorld(true);
+    post.setFocus(character.root.localToWorld(new THREE.Vector3(0, 2.20, .30)));
+  }
   const gl = renderer.getContext();
-  for (let i = 0; i < 2; i++) { post.render(i / 24); gl.finish(); }
+  const pixel = new Uint8Array(4);
+  const renderAndRead = time => {
+    if (post) post.render(time);
+    else renderer.render(scene, camera);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+  };
+  for (let i = 0; i < 2; i++) renderAndRead(i / 24);
   const start = performance.now();
-  for (let i = 0; i < n; i++) { post.render((i + 2) / 24); gl.finish(); }
+  for (let i = 0; i < n; i++) renderAndRead((i + 2) / 24);
   const elapsed = (performance.now() - start) / n;
-  post.dispose();
+  post?.dispose();
   return elapsed;
 };
 window.measureReadbackFrames = (n = 12) => {

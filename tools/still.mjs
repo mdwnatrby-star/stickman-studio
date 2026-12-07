@@ -72,9 +72,15 @@ try {
     await page.evaluate(name => window.renderPostShot(name), name);
     const dataUrl = await page.evaluate(() => window.finishPostCompare());
     fs.writeFileSync(path.join(out, `post-compare-${name}.png`), Buffer.from(dataUrl.split(',')[1], 'base64'));
-    const metrics = await page.evaluate(() => window.finishPixelCompare());
-    console.log(`${name} raw/post: mean absolute pixel difference ${metrics.meanAbsoluteDifference.toFixed(3)} / 255; brightest 1% luma raw ${metrics.brightestOnePercentRawLuma.toFixed(2)}, post ${metrics.brightestOnePercentPostLuma.toFixed(2)} / 255`);
+    const faceBox = name === 'F' ? await page.evaluate(() => window.facePixelBounds()) : null;
+    const metrics = await page.evaluate(box => window.finishPixelCompare(box), faceBox);
+    const ratio = (post, raw) => raw ? post / raw : 0;
+    console.log(`${name} raw/post: MAD ${metrics.meanAbsoluteDifference.toFixed(3)} / 255; mean luma ${metrics.rawMeanLuma.toFixed(2)} -> ${metrics.postMeanLuma.toFixed(2)} / 255; sky band ${metrics.rawSkyMeanLuma.toFixed(2)} -> ${metrics.postSkyMeanLuma.toFixed(2)} (${(ratio(metrics.postSkyMeanLuma, metrics.rawSkyMeanLuma) * 100).toFixed(1)}%); floor band ${metrics.rawFloorMeanLuma.toFixed(2)} -> ${metrics.postFloorMeanLuma.toFixed(2)} (${(ratio(metrics.postFloorMeanLuma, metrics.rawFloorMeanLuma) * 100).toFixed(1)}%); brightest 1% ${metrics.brightestOnePercentRawLuma.toFixed(2)} -> ${metrics.brightestOnePercentPostLuma.toFixed(2)} / 255${faceBox ? `; face-box MAD ${metrics.faceMeanAbsoluteDifference.toFixed(3)} / 255` : ''}`);
     if (metrics.meanAbsoluteDifference <= .25) throw new Error(`Post effect is not measurably visible in ${name} (MAD ${metrics.meanAbsoluteDifference})`);
+    if (name === 'F' && metrics.faceMeanAbsoluteDifference >= 3) throw new Error(`F face-box raw/post MAD must be <3/255 (got ${metrics.faceMeanAbsoluteDifference})`);
+    for (const [label, rawLuma, postLuma] of [['sky', metrics.rawSkyMeanLuma, metrics.postSkyMeanLuma], ['floor', metrics.rawFloorMeanLuma, metrics.postFloorMeanLuma]]) {
+      if (rawLuma > 2 && Math.abs(postLuma / rawLuma - 1) > .15) throw new Error(`${label} band luminance changed by more than 15%`);
+    }
   };
   await compare('A');
   await compare('F');
@@ -84,16 +90,17 @@ try {
   await page.evaluate(() => window.renderShot('F'));
   const postMeasurements = {};
   for (const effect of ['baseline', 'bloom', 'dof', 'grade', 'full']) {
-    postMeasurements[effect] = await page.evaluate(name => window.measurePostCase(name, 3), effect);
+    postMeasurements[effect] = await page.evaluate(name => window.measurePostCase(name, 12), effect);
   }
   const postReport =
-    `Headless Chrome / SwiftShader; 720x1280; antialias on; render plus gl.finish synchronization; 2 warmups + 3 measured frames per case\n` +
-    `Baseline (scene render + output): ${postMeasurements.baseline.toFixed(2)} ms/frame\n` +
+    `Headless Chrome / SwiftShader; 720x1280; antialias on; 2 warmups + 12 measured frames per case\n` +
+    `Each frame calls renderer.render (baseline) or composer.render (post cases), then one-pixel gl.readPixels synchronization.\n` +
+    `Baseline scene render: ${postMeasurements.baseline.toFixed(2)} ms/frame\n` +
     `Bloom only: ${postMeasurements.bloom.toFixed(2)} ms/frame\n` +
-    `DOF only (half-resolution depth + 5 taps): ${postMeasurements.dof.toFixed(2)} ms/frame\n` +
+    `DOF only (half-resolution depth + symmetric 9-sample kernel): ${postMeasurements.dof.toFixed(2)} ms/frame\n` +
     `Color grade/vignette only: ${postMeasurements.grade.toFixed(2)} ms/frame\n` +
-    `Full post chain: ${postMeasurements.full.toFixed(2)} ms/frame (budget <=700 ms/frame)\n` +
-    `Bloom is rendered at half resolution; DOF depth is half resolution.\n`;
+    `Full post chain: ${postMeasurements.full.toFixed(2)} ms/frame (budget <=700 ms/frame: ${postMeasurements.full <= 700 ? 'PASS' : 'FAIL'})\n` +
+    `Bloom and DOF depth are rendered at half resolution.\n`;
   fs.writeFileSync(path.join(out, 'timing-post.txt'), postReport);
   console.log(postReport);
 

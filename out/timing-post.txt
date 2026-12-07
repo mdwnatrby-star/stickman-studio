@@ -1,11 +1,17 @@
-Round 1 verification status: NOT MEASURED. This workspace has no /usr/bin/google-chrome or Chromium executable, so npm run still cannot be run here. No timing or pixel values are fabricated.
+Round 2 status: NOT MEASURED in this workspace. The still runner requires /usr/bin/google-chrome; no Chrome/Chromium executable is present in the workspace or standard PATH locations checked. No timing, image, or pixel values have been fabricated.
 
-Per-effect timing (720x1280, SwiftShader):
-Baseline: N/A
-Bloom only: N/A
-DOF only: N/A
-Color grade/vignette only: N/A
-Full chain: N/A (700 ms/frame budget unverified)
-Raw/post pixel difference and brightest-1% luma for A and F: N/A (browser render unavailable)
+Requested protocol implemented in tools/still.mjs and test/character.html:
+- Resolution: 720x1280.
+- Each baseline/effect/full-chain frame calls renderer.render (baseline) or composer.render (effect cases), then gl.readPixels for one pixel to synchronize GPU work.
+- 2 warmup frames and 12 measured frames for baseline, bloom only, DOF only, grade only, and full chain.
+- F face-box mean absolute RGB difference is logged and asserted below 3/255; sky and floor band luma ratios are logged and checked within 15%.
 
-The still runner runs two warm-up frames and three measured frames per timing case with gl.finish synchronization. Bloom and the packed-depth target are half resolution. It logs the raw/post mean absolute RGB pixel difference and brightest-1% luma for A and F, and aborts if post PNG bytes match their raw counterparts.
+Measured results:
+Baseline: N/A (browser unavailable)
+Bloom only: N/A (browser unavailable)
+DOF only: N/A (browser unavailable)
+Grade only: N/A (browser unavailable)
+Full chain: N/A (browser unavailable); <=700 ms/frame budget not verified.
+A/F comparison PNGs and raw/post luma and face-box metrics: not regenerated (browser unavailable).
+
+The revised shader and harness passed Node syntax checks and git diff --check, but browser shader compilation, visual quality, runtime comparisons, and actual performance remain unverified.
