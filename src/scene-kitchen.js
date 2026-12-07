@@ -346,17 +346,19 @@ export function createKitchenScene(renderer, options = {}) {
   for (let i = 0; i < 3; i++) box(scene, 'tea towel stripe', [.26, .018, .009], [.70, 1.73 - i * .075, -3.34], mats.cabinetInset, .004, false, false);
 
   // The fridge's real spotlight is the only strong source; it aims through the face toward the requested chest target.
-  const source = V(-1.15, 2.05, -2.16);
-  const fridgeLight = new THREE.SpotLight(0xc9e6ff, 55, 7.5, .78, .92, 2);
+  const source = V(-1.15, 2.15, -2.16);
+  const fridgeLight = new THREE.SpotLight(0xdff1ff, 55, 7.5, .78, .92, 2);
   fridgeLight.name = 'strong cool refrigerator spotlight';
   fridgeLight.position.copy(source); fridgeLight.castShadow = true;
   fridgeLight.shadow.mapSize.set(256, 256); fridgeLight.shadow.camera.near = .08; fridgeLight.shadow.camera.far = 8;
   fridgeLight.shadow.bias = -.00018; fridgeLight.shadow.normalBias = .025; fridgeLight.shadow.radius = 5;
-  const lightTarget = new THREE.Object3D(); lightTarget.name = 'fridge spotlight target'; lightTarget.position.set(-.30, 1.55, -1.35); scene.add(lightTarget); fridgeLight.target = lightTarget; scene.add(fridgeLight);
+  const lightTarget = new THREE.Object3D(); lightTarget.name = 'fridge spotlight target'; lightTarget.position.set(-.30, 1.62, -1.3); scene.add(lightTarget); fridgeLight.target = lightTarget; scene.add(fridgeLight);
   const fridgeFill = new THREE.PointLight(0xb9e5ff, 1.0, 3.1, 2);
   fridgeFill.name = 'refrigerator interior spill'; fridgeFill.position.set(-1.02, 1.48, -1.76); scene.add(fridgeFill);
-  const faceFill = new THREE.PointLight(0xb9e5ff, 6, 3.2, 2);
-  faceFill.name = 'cool refrigerator bounce on character'; faceFill.position.set(-.85, 1.55, -1.7); faceFill.castShadow = false; scene.add(faceFill);
+  const faceFill = new THREE.PointLight(0xcfe9ff, 5, 2.6, 2);
+  faceFill.name = 'cool refrigerator rim on character'; faceFill.position.set(-.85, 1.65, -1.6); faceFill.castShadow = false; scene.add(faceFill);
+  const warmKicker = new THREE.PointLight(0xffb48a, 3.2, 4, 2);
+  warmKicker.name = 'warm room-side cheek and shoulder kicker'; warmKicker.position.set(1.1, 1.9, -.2); warmKicker.castShadow = false; scene.add(warmKicker);
   const cameraSideFill = new THREE.PointLight(0x9fc5d4, 5, 4.5, 2);
   cameraSideFill.name = 'soft cool face fill from camera side'; cameraSideFill.position.set(.40, 2.50, .50); cameraSideFill.castShadow = false; scene.add(cameraSideFill);
   const moonFill = new THREE.PointLight(0x9d876d, 3.5, 6, 2);
@@ -367,7 +369,7 @@ export function createKitchenScene(renderer, options = {}) {
   const roomBounce = new THREE.PointLight(0x728b8e, 2.5, 9, 2);
   roomBounce.name = 'soft room readability bounce'; roomBounce.position.set(1.7, 2.55, 1.55); scene.add(roomBounce);
 
-  const character = createCharacter({ seed: options.characterSeed ?? 17 });
+  const character = createCharacter({ body: 0xf0c9a8, seed: options.characterSeed ?? 17 });
   character.root.position.set(-.30, 0, -1.45);
   character.root.rotation.y = -.75;
   scene.add(character.root);
@@ -443,7 +445,7 @@ export function createKitchenScene(renderer, options = {}) {
     const eyeWiden = smoothstep(.45, 1.2, t) * (1 - smoothstep(2.25, 2.9, t));
     const guilty = smoothstep(3.05, 4.1, t);
     const expression = {
-      smile: .16 * guilty,
+      smile: .30 * guilty,
       open: .22 * eyeWiden * (1 - guilty),
       mouthWidth: expressions.neutral.mouthWidth,
       brow: .42 * eyeWiden + .12 * guilty,
@@ -453,7 +455,7 @@ export function createKitchenScene(renderer, options = {}) {
       cheek: .16 + .035 * guilty
     };
     const glance = smoothstep(2.95, 3.3, t);
-    const lookTarget = V(THREE.MathUtils.lerp(-1.00, .76, glance), THREE.MathUtils.lerp(1.65, 1.63, glance), THREE.MathUtils.lerp(-2.25, -.06, glance));
+    const lookTarget = V(THREE.MathUtils.lerp(-1.00, .55, glance), THREE.MathUtils.lerp(1.65, 1.62, glance), THREE.MathUtils.lerp(-2.25, -.25, glance));
     character.evaluate(t, { pose: bodyPose, expression, lookAt: lookTarget });
 
     const push = smoothstep(0, 4, t);
