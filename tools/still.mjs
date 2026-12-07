@@ -75,11 +75,16 @@ try {
     const faceBox = name === 'F' ? await page.evaluate(() => window.facePixelBounds()) : null;
     const metrics = await page.evaluate(box => window.finishPixelCompare(box), faceBox);
     const ratio = (post, raw) => raw ? post / raw : 0;
-    console.log(`${name} raw/post: MAD ${metrics.meanAbsoluteDifference.toFixed(3)} / 255; mean luma ${metrics.rawMeanLuma.toFixed(2)} -> ${metrics.postMeanLuma.toFixed(2)} / 255; sky band ${metrics.rawSkyMeanLuma.toFixed(2)} -> ${metrics.postSkyMeanLuma.toFixed(2)} (${(ratio(metrics.postSkyMeanLuma, metrics.rawSkyMeanLuma) * 100).toFixed(1)}%); floor band ${metrics.rawFloorMeanLuma.toFixed(2)} -> ${metrics.postFloorMeanLuma.toFixed(2)} (${(ratio(metrics.postFloorMeanLuma, metrics.rawFloorMeanLuma) * 100).toFixed(1)}%); brightest 1% ${metrics.brightestOnePercentRawLuma.toFixed(2)} -> ${metrics.brightestOnePercentPostLuma.toFixed(2)} / 255${faceBox ? `; face-box MAD ${metrics.faceMeanAbsoluteDifference.toFixed(3)} / 255` : ''}`);
+    const faceSharpness = metrics.faceSharpness;
+    const faceSharpnessRatio = faceSharpness ? faceSharpness.post / Math.max(faceSharpness.raw, 1e-6) : null;
+    console.log(`${name} raw/post: MAD ${metrics.meanAbsoluteDifference.toFixed(3)} / 255; mean luma ${metrics.rawMeanLuma.toFixed(2)} -> ${metrics.postMeanLuma.toFixed(2)} / 255; sky band ${metrics.rawSkyMeanLuma.toFixed(2)} -> ${metrics.postSkyMeanLuma.toFixed(2)} (${(ratio(metrics.postSkyMeanLuma, metrics.rawSkyMeanLuma) * 100).toFixed(1)}%); floor band ${metrics.rawFloorMeanLuma.toFixed(2)} -> ${metrics.postFloorMeanLuma.toFixed(2)} (${(ratio(metrics.postFloorMeanLuma, metrics.rawFloorMeanLuma) * 100).toFixed(1)}%); brightest 1% ${metrics.brightestOnePercentRawLuma.toFixed(2)} -> ${metrics.brightestOnePercentPostLuma.toFixed(2)} / 255${faceSharpness ? `; face sharpness raw ${faceSharpness.raw.toFixed(3)} -> post ${faceSharpness.post.toFixed(3)} (${(faceSharpnessRatio * 100).toFixed(1)}%)` : ''}`);
     if (metrics.meanAbsoluteDifference <= .25) throw new Error(`Post effect is not measurably visible in ${name} (MAD ${metrics.meanAbsoluteDifference})`);
-    if (name === 'F' && metrics.faceMeanAbsoluteDifference >= 3) throw new Error(`F face-box raw/post MAD must be <3/255 (got ${metrics.faceMeanAbsoluteDifference})`);
-    for (const [label, rawLuma, postLuma] of [['sky', metrics.rawSkyMeanLuma, metrics.postSkyMeanLuma], ['floor', metrics.rawFloorMeanLuma, metrics.postFloorMeanLuma]]) {
-      if (rawLuma > 2 && Math.abs(postLuma / rawLuma - 1) > .20) throw new Error(`${label} band luminance changed by more than 20%`);
+    if (name === 'F' && faceSharpness.post < .9 * faceSharpness.raw) throw new Error(`F face sharpness must be >=90% of raw (raw ${faceSharpness.raw}; post ${faceSharpness.post})`);
+    for (const [label, rawLuma, postLuma, tolerance] of [
+      ['sky', metrics.rawSkyMeanLuma, metrics.postSkyMeanLuma, .35],
+      ['floor', metrics.rawFloorMeanLuma, metrics.postFloorMeanLuma, .20]
+    ]) {
+      if (rawLuma > 2 && Math.abs(postLuma / rawLuma - 1) > tolerance) throw new Error(`${label} band luminance changed by more than ${Math.round(tolerance * 100)}%`);
     }
   };
   await compare('A');

@@ -128,6 +128,22 @@ function bandMeanLuma(pixels, width, height, startFraction, endFraction) {
   }
   return total / Math.max(1, count);
 }
+function meanGradientMagnitude(pixels, width, height, box) {
+  const lumaAt = (x, y) => {
+    const i = ((height - 1 - y) * width + x) * 4;
+    return .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2];
+  };
+  const x0 = Math.max(1, box.x0), x1 = Math.min(width - 1, box.x1);
+  const y0 = Math.max(1, box.y0), y1 = Math.min(height - 1, box.y1);
+  let magnitude = 0, count = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const gx = lumaAt(x + 1, y) - lumaAt(x - 1, y);
+    const gy = lumaAt(x, y + 1) - lumaAt(x, y - 1);
+    magnitude += Math.hypot(gx, gy) * .5;
+    count++;
+  }
+  return magnitude / Math.max(1, count);
+}
 function brightestOnePercent(pixels) {
   const histogram = new Uint32Array(256);
   const count = pixels.length / 4;
@@ -174,22 +190,19 @@ window.beginPixelCompare = () => { rawComparePixels = readCanvasPixels(); };
 window.finishPixelCompare = (faceBox = null) => {
   const processed = readCanvasPixels();
   if (!rawComparePixels || rawComparePixels.pixels.length !== processed.pixels.length) throw new Error('Raw/post pixel dimensions differ');
-  let difference = 0, faceDifference = 0, faceChannels = 0;
+  let difference = 0;
   for (let i = 0; i < processed.pixels.length; i += 4) {
     difference += Math.abs(rawComparePixels.pixels[i] - processed.pixels[i]);
     difference += Math.abs(rawComparePixels.pixels[i + 1] - processed.pixels[i + 1]);
     difference += Math.abs(rawComparePixels.pixels[i + 2] - processed.pixels[i + 2]);
   }
-  if (faceBox) for (let y = faceBox.y0; y < faceBox.y1; y++) for (let x = faceBox.x0; x < faceBox.x1; x++) {
-    const index = ((processed.height - 1 - y) * processed.width + x) * 4;
-    faceDifference += Math.abs(rawComparePixels.pixels[index] - processed.pixels[index]);
-    faceDifference += Math.abs(rawComparePixels.pixels[index + 1] - processed.pixels[index + 1]);
-    faceDifference += Math.abs(rawComparePixels.pixels[index + 2] - processed.pixels[index + 2]);
-    faceChannels += 3;
-  }
+  const faceSharpness = faceBox ? {
+    raw: meanGradientMagnitude(rawComparePixels.pixels, processed.width, processed.height, faceBox),
+    post: meanGradientMagnitude(processed.pixels, processed.width, processed.height, faceBox)
+  } : null;
   const result = {
     meanAbsoluteDifference: difference / (processed.pixels.length / 4 * 3),
-    faceMeanAbsoluteDifference: faceChannels ? faceDifference / faceChannels : null,
+    faceSharpness,
     faceBox,
     rawMeanLuma: meanLuma(rawComparePixels.pixels),
     postMeanLuma: meanLuma(processed.pixels),
