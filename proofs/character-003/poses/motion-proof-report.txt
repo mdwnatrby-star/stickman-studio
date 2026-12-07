@@ -1,0 +1,14 @@
+Character 003 motion-readiness proofs (local Canvas 2D measurements)
+Nine frames total: walk, point, and sit for Dot, Nori, and Zip. All are 720x1280 on the same background.
+Each pose is one closed outside Path2D using the same character palette, outline, face, and hair logic; no rig parts or primitive geometry.
+Environment: e2b.local (linux x64, Node v22.22.3)
+dot walk: max=0.30ms mean=0.18ms blown=0.019% luma=218.09/255
+dot point: max=0.40ms mean=0.18ms blown=0.019% luma=218.04/255
+dot sit: max=0.10ms mean=0.08ms blown=0.022% luma=221.18/255
+nori walk: max=0.20ms mean=0.16ms blown=0.016% luma=217.34/255
+nori point: max=0.20ms mean=0.14ms blown=0.016% luma=217.01/255
+nori sit: max=0.20ms mean=0.10ms blown=0.018% luma=218.84/255
+zip walk: max=0.20ms mean=0.10ms blown=0.019% luma=216.91/255
+zip point: max=0.30ms mean=0.14ms blown=0.019% luma=216.39/255
+zip sit: max=0.10ms mean=0.10ms blown=0.022% luma=218.04/255
+Gate result: PASS

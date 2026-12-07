@@ -1,0 +1,127 @@
+{
+  "task": "Character 003 motion-readiness proofs; 2D one-contour drawings, no final direction selected",
+  "renderer": "Canvas 2D, flat vector paths, 720x1280",
+  "directions": [
+    "dot",
+    "nori",
+    "zip"
+  ],
+  "poses": [
+    "walk",
+    "point",
+    "sit"
+  ],
+  "frameCount": 9,
+  "frames": [
+    {
+      "direction": "dot",
+      "pose": "walk",
+      "maxMs": 0.3000000002793968,
+      "meanMs": 0.17999999998137356,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 218.08805184126174,
+      "blownPercent": 0.019097222222222224,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "dot",
+      "pose": "point",
+      "maxMs": 0.39999999990686774,
+      "meanMs": 0.17999999998137356,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 218.03518826247353,
+      "blownPercent": 0.019097222222222224,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "dot",
+      "pose": "sit",
+      "maxMs": 0.10000000009313226,
+      "meanMs": 0.07999999998137355,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 221.18242513356526,
+      "blownPercent": 0.021918402777777776,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "nori",
+      "pose": "walk",
+      "maxMs": 0.20000000018626451,
+      "meanMs": 0.16000000005587936,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 217.33766587723642,
+      "blownPercent": 0.016276041666666668,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "nori",
+      "pose": "point",
+      "maxMs": 0.20000000018626451,
+      "meanMs": 0.1400000000372529,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 217.01304555302784,
+      "blownPercent": 0.016276041666666668,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "nori",
+      "pose": "sit",
+      "maxMs": 0.20000000018626451,
+      "meanMs": 0.1,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 218.83724716231876,
+      "blownPercent": 0.017795138888888888,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "zip",
+      "pose": "walk",
+      "maxMs": 0.20000000018626451,
+      "meanMs": 0.09999999990686774,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 216.91425083689538,
+      "blownPercent": 0.018663194444444444,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "zip",
+      "pose": "point",
+      "maxMs": 0.3000000002793968,
+      "meanMs": 0.1400000000372529,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 216.3857242327215,
+      "blownPercent": 0.018663194444444444,
+      "darkPixelPercent": 0
+    },
+    {
+      "direction": "zip",
+      "pose": "sit",
+      "maxMs": 0.10000000009313226,
+      "meanMs": 0.09999999990686774,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 218.0429005542738,
+      "blownPercent": 0.022026909722222224,
+      "darkPixelPercent": 0
+    }
+  ],
+  "gates": {
+    "maxFrameMs": 700,
+    "maxBlownPercent": 12
+  },
+  "failures": [],
+  "environment": {
+    "hostname": "e2b.local",
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v22.22.3"
+  }
+}

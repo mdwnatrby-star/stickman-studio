@@ -1,3 +1,5 @@
+import { getCharacter003Pose } from './character-003-motion-poses.js';
+
 const designs = {
   dot: {
     title: 'DOT · THE CURIOUS COMMA',
@@ -48,9 +50,9 @@ function faceMarks(ctx, face, palette) {
   ctx.restore();
 }
 
-function paintCharacter(ctx, design, silhouette = false) {
+function paintCharacter(ctx, design, silhouette = false, poseDrawing = null, outputScale = 1.42) {
   const p = design.palette;
-  const contour = pathFor(design.silhouette);
+  const contour = pathFor(poseDrawing?.silhouette || design.silhouette);
   ctx.save();
   ctx.fillStyle = silhouette ? '#080808' : p.shirt;
   ctx.fill(contour);
@@ -58,7 +60,7 @@ function paintCharacter(ctx, design, silhouette = false) {
     // Clothing is the single continuous body fill; only face/hair and flat printed accents sit inside it.
     ctx.save(); ctx.clip(contour);
     ctx.fillStyle = p.skin;
-    ctx.fill(pathFor(design.skinRegions));
+    ctx.fill(pathFor(poseDrawing?.skinRegions || design.skinRegions));
     ctx.fillStyle = p.accent;
     if (design === designs.dot) ctx.fill(pathFor('M116 280 Q128 270 141 279 L140 293 Q128 298 116 290 Z'));
     if (design === designs.nori) ctx.fill(pathFor('M121 292 Q139 284 150 292 Q145 303 127 304 Z'));
@@ -75,35 +77,39 @@ function paintCharacter(ctx, design, silhouette = false) {
     }
     ctx.restore();
     // One and only one stroke traces the complete, connected character outline.
-    ctx.strokeStyle = p.outline; ctx.lineWidth = 5.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(contour);
+    ctx.strokeStyle = p.outline; ctx.lineWidth = 5.2 * 1.42 / outputScale; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(contour);
   }
   ctx.restore();
 }
 
-export function renderCharacter003(canvas, id, view = 'front', silhouette = false) {
+export function renderCharacter003(canvas, id, view = 'front', silhouette = false, pose = 'front') {
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const design = designs[id];
   if (!design) throw new Error(`Unknown Character 003 direction: ${id}`);
+  const poseDrawing = pose === 'front' ? null : getCharacter003Pose(id, pose);
   const { width, height } = canvas;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#f0e5d5'; ctx.fillRect(0, 0, width, height);
   ctx.fillStyle = 'rgba(55,47,42,.74)'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.font = '650 17px system-ui, sans-serif'; ctx.letterSpacing = '2.3px';
-  ctx.fillText(`CHARACTER 003 · ${design.title}${silhouette ? ' · SILHOUETTE' : ''}`, width / 2, 30, width - 32);
+  const poseTag = pose === 'front' ? '' : ` · ${pose.toUpperCase()}`;
+  ctx.fillText(`CHARACTER 003 · ${design.title}${poseTag}${silhouette ? ' · SILHOUETTE' : ''}`, width / 2, 30, width - 32);
   ctx.save();
+  let outputScale = 1.42;
   if (view === 'face') {
     // Reframe the exact same authored drawing; no face-specific model or replacement pieces.
     const zoom = 3.65;
     ctx.translate(width / 2 - 180 * zoom, 460 - 90 * zoom);
     ctx.scale(zoom, zoom);
   } else {
-    const scale = 1.42;
-    ctx.translate(width / 2 - 180 * scale, 247);
+    const scale = pose === 'sit' ? 1.50 : 1.42;
+    outputScale = scale;
+    ctx.translate(width / 2 - 180 * scale, pose === 'sit' ? 300 : 247);
     ctx.scale(scale, scale);
   }
-  paintCharacter(ctx, design, silhouette);
+  paintCharacter(ctx, design, silhouette, poseDrawing, outputScale);
   ctx.restore();
-  return { width, height, title: design.title };
+  return { width, height, title: design.title, pose };
 }
 
 export const character003Directions = Object.keys(designs);
