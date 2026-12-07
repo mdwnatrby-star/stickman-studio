@@ -1,0 +1,462 @@
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { createCharacter, poses, expressions } from './character.js';
+import { createPost } from './post.js';
+
+const clamp01 = value => Math.max(0, Math.min(1, value));
+const smoothstep = (a, b, value) => {
+  const t = clamp01((value - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+function seeded(seed) {
+  let state = (seed >>> 0) || 1;
+  return () => {
+    state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
+    return (state >>> 0) / 4294967296;
+  };
+}
+
+function box(parent, name, size, position, material, radius = 0, castShadow = true, receiveShadow = true) {
+  const geometry = radius
+    ? new RoundedBoxGeometry(size[0], size[1], size[2], 3, radius)
+    : new THREE.BoxGeometry(size[0], size[1], size[2]);
+  const object = new THREE.Mesh(geometry, material);
+  object.name = name;
+  object.position.set(...position);
+  object.castShadow = castShadow;
+  object.receiveShadow = receiveShadow;
+  parent.add(object);
+  return object;
+}
+
+function cylinder(parent, name, radiusTop, radiusBottom, height, position, material, radialSegments = 20) {
+  const object = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop, radiusBottom, height, radialSegments), material);
+  object.name = name;
+  object.position.set(...position);
+  object.castShadow = true;
+  object.receiveShadow = true;
+  parent.add(object);
+  return object;
+}
+
+function makeWoodTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 768; canvas.height = 768;
+  const ctx = canvas.getContext('2d');
+  const random = seeded(7219);
+  const plankH = 96;
+  ctx.fillStyle = '#171b1c'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (let row = 0; row < 8; row++) {
+    const offset = row % 2 ? -140 : 0;
+    const colors = ['#342c27', '#3b302a', '#302a27', '#42342b', '#392e29'];
+    for (let x = offset, col = 0; x < canvas.width; x += 220, col++) {
+      const width = 216;
+      ctx.fillStyle = colors[Math.floor(random() * colors.length)];
+      ctx.fillRect(x + 1, row * plankH + 1, width - 2, plankH - 2);
+      ctx.strokeStyle = 'rgba(7,10,12,.72)'; ctx.lineWidth = 2;
+      ctx.strokeRect(x + 2, row * plankH + 2, width - 4, plankH - 4);
+      for (let grain = 0; grain < 8; grain++) {
+        const gy = row * plankH + 10 + random() * (plankH - 20);
+        ctx.beginPath(); ctx.moveTo(x + 8, gy);
+        ctx.bezierCurveTo(x + width * .28, gy + (random() - .5) * 7, x + width * .7, gy + (random() - .5) * 8, x + width - 8, gy + (random() - .5) * 5);
+        ctx.strokeStyle = `rgba(${random() > .5 ? '180,140,98' : '13,14,14'},${.07 + random() * .11})`;
+        ctx.lineWidth = .7 + random() * 1.5; ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(190,157,120,.30)';
+      ctx.fillRect(x + 8, row * plankH + 4, width - 16, 1);
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+function makeTileTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 384;
+  const ctx = canvas.getContext('2d');
+  const random = seeded(119);
+  ctx.fillStyle = '#10191a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const tileW = 64, tileH = 48;
+  const colors = ['#273738', '#2b3b3b', '#30403e', '#253536', '#34403d'];
+  for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+    const x = col * tileW + (row % 2 ? -tileW / 2 : 0);
+    ctx.fillStyle = colors[Math.floor(random() * colors.length)];
+    ctx.fillRect(x + 2, row * tileH + 2, tileW - 4, tileH - 4);
+    ctx.fillStyle = 'rgba(215,226,206,.08)';
+    ctx.fillRect(x + 5, row * tileH + 4, tileW - 10, 1);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+function addLine(parent, start, end, radius, material, name = 'trim') {
+  const a = V(...start), b = V(...end), delta = b.clone().sub(a);
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, delta.length(), 8), material);
+  mesh.name = name;
+  mesh.position.copy(a).add(b).multiplyScalar(.5);
+  mesh.quaternion.setFromUnitVectors(V(0, 1, 0), delta.normalize());
+  mesh.castShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function makeFridge(scene, mats) {
+  const group = new THREE.Group();
+  group.name = 'Open refrigerator';
+  group.position.set(-1.02, 0, -2.44);
+  scene.add(group);
+
+  box(group, 'rounded enamel refrigerator shell', [.96, 2.38, 1.00], [0, 1.19, 0], mats.fridge, .065);
+  box(group, 'refrigerator dark inner cavity', [.77, 2.17, .84], [0, 1.18, -.055], mats.fridgeInterior, .025, false);
+  box(group, 'refrigerator luminous back liner', [.68, 2.05, .045], [0, 1.18, -.47], mats.fridgeLiner, .018, false);
+  for (const y of [.48, 1.02, 1.55, 2.00]) {
+    box(group, 'glass refrigerator shelf', [.70, .027, .53], [0, y, -.18], mats.glass, .008, false);
+    box(group, 'shelf front trim', [.70, .026, .025], [0, y - .006, .085], mats.chrome, .009, false);
+  }
+  // A few softly colored containers make the interior read as an actual refrigerator.
+  for (const [x, y, z, color] of [[-.20, .74, -.24, mats.jarGreen], [.12, 1.29, -.27, mats.jarCream], [-.14, 1.82, -.30, mats.jarAmber]]) {
+    cylinder(group, 'food jar', .075, .083, .24, [x, y, z], color, 18);
+    cylinder(group, 'jar lid', .078, .078, .025, [x, y + .132, z], mats.chrome, 18);
+  }
+  // Interior vertical light strips, set back from the opening.
+  for (const x of [-.34, .34]) box(group, 'refrigerator LED strip', [.018, 1.95, .022], [x, 1.20, -.07], mats.fridgeLED, .008, false, false);
+
+  const hinge = new THREE.Group();
+  hinge.name = 'animated refrigerator hinge';
+  hinge.position.set(.47, 0, .51);
+  group.add(hinge);
+  box(hinge, 'rounded refrigerator door', [.91, 2.24, .115], [-.455, 1.19, 0], mats.fridgeDoor, .045);
+  // The recessed inner door panel and bins face the cavity when closed.
+  box(hinge, 'door inner liner', [.81, 2.10, .026], [-.455, 1.19, -.071], mats.fridgeLiner, .02, false);
+  for (const y of [.52, 1.02, 1.53]) {
+    box(hinge, 'clear door shelf', [.72, .13, .19], [-.455, y, -.17], mats.glass, .025, false);
+    box(hinge, 'door shelf rail', [.73, .045, .035], [-.455, y - .035, -.075], mats.chrome, .014, false);
+  }
+  const handle = new THREE.Mesh(new RoundedBoxGeometry(.052, .57, .075, 3, .024), mats.handle);
+  handle.name = 'vertical refrigerator handle';
+  handle.position.set(-.085, 1.2, .075);
+  handle.castShadow = true; hinge.add(handle);
+  // Magnets and notes on the outward face; all are attached to the animated door.
+  for (const [x, y, color] of [[-.68, 1.79, 0xe7ad63], [-.28, .76, 0x72aeb0], [-.67, .88, 0xb46d61]]) {
+    const magnet = new THREE.Mesh(new THREE.SphereGeometry(.058, 16, 12), new THREE.MeshStandardMaterial({ color, metalness: .35, roughness: .27, emissive: color, emissiveIntensity: .08 }));
+    magnet.name = 'small refrigerator magnet'; magnet.position.set(x, y, .071); magnet.castShadow = true; hinge.add(magnet);
+  }
+  const noteA = box(hinge, 'cream paper note', [.26, .32, .012], [-.62, 1.40, .068], mats.paper, .009, false, false);
+  const noteB = box(hinge, 'blue paper note', [.22, .25, .012], [-.32, 1.83, .067], mats.noteBlue, .008, false, false);
+  // Ink strokes are simple cylinders placed on the note faces.
+  for (let i = 0; i < 4; i++) {
+    box(hinge, 'note handwriting', [.16 - i * .012, .008, .004], [-.62, 1.48 - i * .045, .078], mats.ink, .002, false, false);
+  }
+  box(hinge, 'second note handwriting', [.13, .008, .004], [-.32, 1.84, .077], mats.ink, .002, false, false);
+  return { group, hinge, noteA, noteB };
+}
+
+function makeWindow(scene, mats) {
+  const windowGroup = new THREE.Group();
+  windowGroup.name = 'moonlit kitchen window';
+  windowGroup.position.set(1.30, 2.30, -3.43);
+  scene.add(windowGroup);
+  box(windowGroup, 'night window glass', [1.62, 1.00, .035], [0, 0, 0], mats.windowGlass, .012, false, false);
+  for (const x of [-.84, .84]) box(windowGroup, 'window vertical casing', [.10, 1.16, .12], [x, 0, .035], mats.windowTrim, .025);
+  for (const y of [-.55, .55]) box(windowGroup, 'window horizontal casing', [1.78, .10, .12], [0, y, .035], mats.windowTrim, .025);
+  box(windowGroup, 'window center mullion', [.045, 1.00, .06], [0, 0, .045], mats.windowTrim, .012, false);
+  box(windowGroup, 'window cross rail', [1.62, .04, .06], [0, -.05, .045], mats.windowTrim, .01, false);
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(.16, 24, 16), mats.moon);
+  moon.name = 'pale moon'; moon.position.set(.47, .22, .04); windowGroup.add(moon);
+  const random = seeded(88);
+  for (let i = 0; i < 18; i++) {
+    const star = new THREE.Mesh(new THREE.SphereGeometry(.009 + random() * .008, 8, 6), mats.star);
+    star.position.set(-.68 + random() * 1.36, -.40 + random() * .85, .035);
+    windowGroup.add(star);
+  }
+  return windowGroup;
+}
+
+function makeCounter(scene, mats) {
+  const counter = new THREE.Group();
+  counter.name = 'counter, cupboards, and props';
+  scene.add(counter);
+  box(counter, 'continuous lower cupboard carcass', [3.65, .91, .78], [1.60, .49, -2.77], mats.cabinet, .035);
+  for (let i = 0; i < 4; i++) {
+    const x = .25 + i * .89;
+    box(counter, 'recessed cabinet door', [.78, .72, .045], [x, .49, -2.365], mats.cabinetDoor, .025);
+    box(counter, 'cabinet inset panel', [.66, .59, .016], [x, .49, -2.337], mats.cabinetInset, .018, false);
+    const handle = new THREE.Mesh(new RoundedBoxGeometry(.035, .27, .045, 2, .016), mats.handle);
+    handle.name = 'cabinet pull'; handle.position.set(x + .28, .51, -2.29); counter.add(handle);
+  }
+  box(counter, 'polished dark stone counter', [3.95, .13, .94], [1.60, 1.01, -2.67], mats.countertop, .04);
+  box(counter, 'counter front bevel', [3.93, .035, .94], [1.60, .94, -2.67], mats.counterEdge, .016);
+  const tileMat = mats.tileMaterial;
+  const backsplash = new THREE.Mesh(new THREE.PlaneGeometry(3.9, .92), tileMat);
+  backsplash.name = 'small glazed backsplash tiles'; backsplash.position.set(1.6, 1.60, -3.465); counter.add(backsplash);
+  box(counter, 'backsplash upper trim', [3.96, .045, .055], [1.60, 2.08, -3.42], mats.cabinetInset, .015);
+
+  // Ceramic fruit bowl and restrained, low-poly fruit.
+  const bowlGeometry = new THREE.LatheGeometry([
+    new THREE.Vector2(.06, 0), new THREE.Vector2(.16, .015), new THREE.Vector2(.24, .06),
+    new THREE.Vector2(.29, .16), new THREE.Vector2(.28, .19), new THREE.Vector2(.255, .18)
+  ], 40);
+  const bowl = new THREE.Mesh(bowlGeometry, mats.ceramic);
+  bowl.name = 'fruit bowl'; bowl.position.set(.34, 1.09, -2.27); bowl.castShadow = true; counter.add(bowl);
+  for (const [x, z, color] of [[.28, -2.25, mats.appleRed], [.43, -2.30, mats.appleGreen], [.17, -2.31, mats.lemon]]) {
+    const fruit = new THREE.Mesh(new THREE.SphereGeometry(.095, 18, 14), color);
+    fruit.name = 'fruit'; fruit.position.set(x, 1.27, z); fruit.scale.y = .86; fruit.castShadow = true; counter.add(fruit);
+  }
+  // Mug with a curved handle.
+  cylinder(counter, 'stoneware mug', .11, .12, .20, [1.12, 1.20, -2.27], mats.mug, 24);
+  cylinder(counter, 'mug coffee', .096, .096, .008, [1.12, 1.304, -2.27], mats.coffee, 24);
+  const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(.075, .018, 10, 24), mats.mug);
+  mugHandle.name = 'mug handle'; mugHandle.position.set(1.25, 1.21, -2.27); mugHandle.rotation.y = Math.PI / 2; counter.add(mugHandle);
+  // Cutting board and small toaster.
+  box(counter, 'wooden cutting board', [.73, .055, .43], [2.02, 1.115, -2.43], mats.board, .045);
+  box(counter, 'cutting board grip', [.18, .05, .20], [2.48, 1.115, -2.43], mats.board, .045);
+  box(counter, 'rounded two-slot toaster', [.47, .34, .32], [2.89, 1.245, -2.47], mats.toaster, .07);
+  for (const x of [2.78, 2.98]) box(counter, 'toaster slot', [.11, .012, .13], [x, 1.419, -2.46], mats.slot, .01, false, false);
+  cylinder(counter, 'toaster dial', .036, .036, .025, [3.135, 1.25, -2.47], mats.handle, 12).rotation.z = Math.PI / 2;
+  // Small potted herb.
+  cylinder(counter, 'terracotta herb pot', .12, .16, .22, [3.35, 1.19, -2.45], mats.pot, 24);
+  cylinder(counter, 'pot rim', .165, .165, .035, [3.35, 1.30, -2.45], mats.potRim, 24);
+  for (const [x, y, z, rz] of [[3.28, 1.51, -2.45, -.5], [3.41, 1.57, -2.43, .55], [3.35, 1.67, -2.46, .12]]) {
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(.10, 12, 8), mats.leaf);
+    leaf.name = 'herb leaf'; leaf.position.set(x, y, z); leaf.scale.set(.55, 1.25, .38); leaf.rotation.z = rz; counter.add(leaf);
+  }
+  return counter;
+}
+
+function makeStool(scene, mats) {
+  const stool = new THREE.Group(); stool.name = 'small kitchen stool'; stool.position.set(1.45, 0, .26); scene.add(stool);
+  box(stool, 'stool seat', [.72, .12, .62], [0, .58, 0], mats.stool, .065);
+  for (const x of [-.27, .27]) for (const z of [-.22, .22]) {
+    box(stool, 'stool leg', [.075, .54, .075], [x, .29, z], mats.stoolLeg, .018);
+  }
+  box(stool, 'stool footrest', [.54, .045, .48], [0, .24, 0], mats.stoolLeg, .015);
+  return stool;
+}
+
+function makePendant(scene, mats) {
+  const group = new THREE.Group(); group.name = 'unlit pendant lamp'; group.position.set(.9, 3.02, -.25); scene.add(group);
+  cylinder(group, 'pendant cord', .009, .009, .50, [0, .25, 0], mats.black, 8);
+  const shade = new THREE.Mesh(new THREE.LatheGeometry([
+    new THREE.Vector2(.045, .10), new THREE.Vector2(.10, .02), new THREE.Vector2(.22, -.10),
+    new THREE.Vector2(.30, -.19), new THREE.Vector2(.29, -.22), new THREE.Vector2(.22, -.20)
+  ], 24), mats.pendant);
+  shade.name = 'switched-off pendant shade'; shade.position.y = -.04; shade.castShadow = true; group.add(shade);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.06, 16, 12), mats.bulbOff);
+  bulb.name = 'unlit bulb'; bulb.position.set(0, -.18, 0); group.add(bulb);
+  return group;
+}
+
+export function createKitchenScene(renderer, options = {}) {
+  if (!renderer?.isWebGLRenderer) throw new TypeError('createKitchenScene expects a THREE.WebGLRenderer');
+  const seed = options.seed ?? 241;
+  const random = seeded(seed);
+  const scene = new THREE.Scene();
+  scene.name = 'Late-night refrigerator kitchen';
+  scene.background = new THREE.Color(0x071114);
+  scene.fog = new THREE.FogExp2(0x071416, .027);
+
+  const mats = {
+    wall: new THREE.MeshStandardMaterial({ color: 0x344341, roughness: .95 }),
+    wallPanel: new THREE.MeshStandardMaterial({ color: 0x253634, roughness: .9 }),
+    trim: new THREE.MeshStandardMaterial({ color: 0x596057, roughness: .7 }),
+    baseboard: new THREE.MeshStandardMaterial({ color: 0x202a28, roughness: .8 }),
+    floor: new THREE.MeshStandardMaterial({ map: makeWoodTexture(), roughness: .88, metalness: 0 }),
+    backsplash: new THREE.MeshStandardMaterial({ map: makeTileTexture(), color: 0x82908a, roughness: .43, metalness: .05 }),
+    cabinet: new THREE.MeshStandardMaterial({ color: 0x29312e, roughness: .74 }),
+    cabinetDoor: new THREE.MeshStandardMaterial({ color: 0x3a403b, roughness: .7 }),
+    cabinetInset: new THREE.MeshStandardMaterial({ color: 0x252f2c, roughness: .72 }),
+    countertop: new THREE.MeshStandardMaterial({ color: 0x262d2f, roughness: .34, metalness: .12 }),
+    counterEdge: new THREE.MeshStandardMaterial({ color: 0x565248, roughness: .42, metalness: .08 }),
+    fridge: new THREE.MeshStandardMaterial({ color: 0x8c9ba0, metalness: .46, roughness: .29 }),
+    fridgeDoor: new THREE.MeshStandardMaterial({ color: 0x87979d, metalness: .52, roughness: .26 }),
+    fridgeInterior: new THREE.MeshStandardMaterial({ color: 0x15282d, metalness: .05, roughness: .6 }),
+    fridgeLiner: new THREE.MeshStandardMaterial({ color: 0x7795a0, emissive: 0x4c91ad, emissiveIntensity: .30, roughness: .45 }),
+    fridgeLED: new THREE.MeshBasicMaterial({ color: 0xc6f3ff, toneMapped: false }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0xa6c3c5, roughness: .17, metalness: .06, transparent: true, opacity: .48, depthWrite: false }),
+    chrome: new THREE.MeshStandardMaterial({ color: 0x829091, metalness: .72, roughness: .23 }),
+    handle: new THREE.MeshStandardMaterial({ color: 0xafa78d, metalness: .65, roughness: .26 }),
+    paper: new THREE.MeshStandardMaterial({ color: 0xe2d2ab, roughness: .9 }),
+    noteBlue: new THREE.MeshStandardMaterial({ color: 0x9bb5b2, roughness: .9 }),
+    ink: new THREE.MeshBasicMaterial({ color: 0x47534f }),
+    windowGlass: new THREE.MeshStandardMaterial({ color: 0x081b31, emissive: 0x14283b, emissiveIntensity: .34, roughness: .28 }),
+    windowTrim: new THREE.MeshStandardMaterial({ color: 0x353a34, roughness: .68 }),
+    moon: new THREE.MeshStandardMaterial({ color: 0xd8dfd5, emissive: 0xaebbb0, emissiveIntensity: .8, roughness: .8 }),
+    star: new THREE.MeshBasicMaterial({ color: 0x9bb7c4 }),
+    ceramic: new THREE.MeshPhysicalMaterial({ color: 0x7d9b9a, roughness: .28, clearcoat: .28 }),
+    appleRed: new THREE.MeshStandardMaterial({ color: 0x9e4935, roughness: .3 }),
+    appleGreen: new THREE.MeshStandardMaterial({ color: 0x73834b, roughness: .32 }),
+    lemon: new THREE.MeshStandardMaterial({ color: 0xc69d4c, roughness: .45 }),
+    mug: new THREE.MeshStandardMaterial({ color: 0xa7846f, roughness: .31 }),
+    coffee: new THREE.MeshStandardMaterial({ color: 0x251714, roughness: .25 }),
+    board: new THREE.MeshStandardMaterial({ color: 0x77583d, roughness: .8 }),
+    toaster: new THREE.MeshStandardMaterial({ color: 0x747a76, metalness: .5, roughness: .29 }),
+    slot: new THREE.MeshBasicMaterial({ color: 0x111718 }),
+    pot: new THREE.MeshStandardMaterial({ color: 0x754d3d, roughness: .82 }),
+    potRim: new THREE.MeshStandardMaterial({ color: 0x95604a, roughness: .72 }),
+    leaf: new THREE.MeshStandardMaterial({ color: 0x536d50, roughness: .82 }),
+    stool: new THREE.MeshStandardMaterial({ color: 0x55493c, roughness: .66 }),
+    stoolLeg: new THREE.MeshStandardMaterial({ color: 0x343632, metalness: .08, roughness: .72 }),
+    black: new THREE.MeshStandardMaterial({ color: 0x111515, roughness: .8 }),
+    pendant: new THREE.MeshStandardMaterial({ color: 0x373934, metalness: .28, roughness: .54 }),
+    bulbOff: new THREE.MeshBasicMaterial({ color: 0x252a28 })
+  };
+  mats.jarGreen = new THREE.MeshStandardMaterial({ color: 0x536e63, roughness: .3, metalness: .05 });
+  mats.jarCream = new THREE.MeshStandardMaterial({ color: 0xb2a482, roughness: .34 });
+  mats.jarAmber = new THREE.MeshStandardMaterial({ color: 0x856348, roughness: .32 });
+  mats.tileMaterial = mats.backsplash;
+
+  // Room shell: physical painted wall, tile backsplash, trim, and a textured plank floor.
+  box(scene, 'painted rear kitchen wall', [7.2, 3.35, .16], [0, 1.60, -3.58], mats.wall, .01, false);
+  box(scene, 'left return wall', [.16, 3.35, 7.1], [-3.60, 1.60, 0], mats.wallPanel, .01, false);
+  box(scene, 'right return wall', [.16, 3.35, 7.1], [3.60, 1.60, 0], mats.wallPanel, .01, false);
+  box(scene, 'dark painted kitchen ceiling', [7.2, .12, 10.2], [0, 3.34, .30], mats.wallPanel, .015, false);
+  box(scene, 'back wall baseboard', [7.05, .14, .11], [0, .07, -3.46], mats.baseboard, .02);
+  box(scene, 'left wall baseboard', [.11, .14, 6.9], [-3.49, .07, 0], mats.baseboard, .02);
+  for (const x of [-3.3, -2.6, -1.9, -1.2, -.5, .2, .9, 1.6, 2.3, 3.0, 3.4]) {
+    box(scene, 'subtle wall stile', [.018, 3.08, .018], [x, 1.61, -3.485], mats.wallPanel, .006, false);
+  }
+  const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(7.15, 8.4), mats.floor);
+  floorMesh.name = 'dark oak plank floor'; floorMesh.rotation.x = -Math.PI / 2; floorMesh.position.set(0, -.018, .10); floorMesh.receiveShadow = true; scene.add(floorMesh);
+
+  // A low, visibly tiled backsplash and the domestic fixtures.
+  makeWindow(scene, mats);
+  const fridge = makeFridge(scene, mats);
+  makeCounter(scene, mats);
+  makeStool(scene, mats);
+  makePendant(scene, mats);
+
+  // Subtle wall-mounted hooks and a tea towel help sell the lived-in room.
+  for (let i = 0; i < 3; i++) {
+    cylinder(scene, 'small wall hook', .018, .018, .11, [.38 + i * .17, 1.91, -3.40], mats.handle, 8).rotation.x = Math.PI / 2;
+  }
+  box(scene, 'hanging linen tea towel', [.27, .44, .025], [.70, 1.66, -3.36], mats.noteBlue, .018, false);
+  for (let i = 0; i < 3; i++) box(scene, 'tea towel stripe', [.26, .018, .009], [.70, 1.73 - i * .075, -3.34], mats.cabinetInset, .004, false, false);
+
+  // The face-down cone is a restrained volumetric cue; the real spotlight supplies the illumination and shadow.
+  const source = V(-1.01, 1.76, -1.87);
+  const beamEnd = V(-.18, .10, .68);
+  const beamAxis = source.clone().sub(beamEnd).normalize();
+  const beamLength = source.distanceTo(beamEnd);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.055, .72, beamLength, 32, 1, true), new THREE.MeshBasicMaterial({
+    color: 0x9cd8fa, transparent: true, opacity: .075, depthWrite: false, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, toneMapped: false
+  }));
+  beam.name = 'soft visible refrigerator light cone';
+  beam.position.copy(source).add(beamEnd).multiplyScalar(.5);
+  beam.quaternion.setFromUnitVectors(V(0, 1, 0), beamAxis);
+  scene.add(beam);
+  const innerBeam = new THREE.Mesh(new THREE.CylinderGeometry(.025, .43, beamLength * .92, 28, 1, true), new THREE.MeshBasicMaterial({
+    color: 0xb8e7ff, transparent: true, opacity: .038, depthWrite: false, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, toneMapped: false
+  }));
+  innerBeam.name = 'inner fridge beam'; innerBeam.position.copy(beam.position); innerBeam.quaternion.copy(beam.quaternion); scene.add(innerBeam);
+
+  const fridgeLight = new THREE.SpotLight(0xc9e6ff, 125, 7.5, .62, .68, 2);
+  fridgeLight.name = 'strong cool refrigerator spotlight';
+  fridgeLight.position.copy(source); fridgeLight.castShadow = true;
+  fridgeLight.shadow.mapSize.set(512, 512); fridgeLight.shadow.camera.near = .08; fridgeLight.shadow.camera.far = 8;
+  fridgeLight.shadow.bias = -.00018; fridgeLight.shadow.normalBias = .025; fridgeLight.shadow.radius = 5;
+  const lightTarget = new THREE.Object3D(); lightTarget.name = 'fridge beam target'; lightTarget.position.set(-.10, 1.32, .22); scene.add(lightTarget); fridgeLight.target = lightTarget; scene.add(fridgeLight);
+  const fridgeFill = new THREE.PointLight(0xb9e5ff, 12, 3.1, 2);
+  fridgeFill.name = 'refrigerator interior spill'; fridgeFill.position.set(-1.02, 1.48, -1.76); scene.add(fridgeFill);
+  const moonFill = new THREE.PointLight(0x92a9a2, 1.65, 6, 2);
+  moonFill.name = 'dim window moon fill'; moonFill.position.set(1.28, 2.38, -3.12); scene.add(moonFill);
+  const ambient = new THREE.HemisphereLight(0x68818a, 0x101b1b, .30); ambient.name = 'deep teal ambient'; scene.add(ambient);
+  const bounce = new THREE.PointLight(0x456a70, .6, 5, 2); bounce.position.set(2.8, 1.9, -2.4); scene.add(bounce);
+
+  const character = createCharacter({ seed: options.characterSeed ?? 17 });
+  character.root.position.set(-.02, 0, .34);
+  scene.add(character.root);
+
+  const camera = new THREE.PerspectiveCamera(43, 720 / 1280, .08, 40);
+  camera.position.set(-.04, 2.45, 8.35);
+  const post = createPost(renderer, scene, camera, {
+    bloomStrength: options.bloomStrength ?? .32,
+    bloomThreshold: options.bloomThreshold ?? .94,
+    aperture: options.aperture ?? .04,
+    maxBlur: options.maxBlur ?? .0045,
+    focusTolerance: options.focusTolerance ?? .16,
+    vignette: options.vignette ?? .16,
+    warmth: .10,
+    cool: .18
+  });
+  const faceFocus = V();
+  const cameraTarget = V();
+  const handSeed = random() * Math.PI * 2;
+  const anticipationPose = { ...poses.idle, head: [-.055, .025, .035] };
+  const curiousPose = { ...poses['leaning-forward-curious'], head: [-.14, .055, .01], shoulders: [[-.22, -.30], [.10, .06]], elbows: [.23, -.13] };
+
+  function evaluate(time = 0) {
+    const t = Number.isFinite(time) ? Math.max(0, Math.min(5, time)) : 0;
+    const doorOpen = smoothstep(.08, 1.18, t);
+    fridge.hinge.rotation.y = THREE.MathUtils.lerp(.30, Math.PI * .64, doorOpen);
+    // Slight post-open door rebound stays deterministic when the timeline is scrubbed.
+    fridge.hinge.rotation.y += Math.sin(t * 4.2 + handSeed) * .012 * doorOpen * (1 - smoothstep(1.0, 1.65, t));
+    fridgeFill.intensity = 7 + doorOpen * 7;
+    fridgeLight.intensity = 98 + doorOpen * 35;
+
+    const lean = smoothstep(1.0, 3.15, t);
+    const anticipation = smoothstep(.48, 1.16, t) * (1 - smoothstep(1.35, 2.0, t));
+    const poseStart = anticipation ? anticipationPose : poses.idle;
+    const eyeWiden = smoothstep(.55, 1.25, t) * (1 - smoothstep(2.25, 2.95, t));
+    const guilty = smoothstep(3.15, 4.45, t);
+    const expression = {
+      smile: .16 * guilty,
+      open: .22 * eyeWiden * (1 - guilty),
+      mouthWidth: expressions.neutral.mouthWidth,
+      brow: .42 * eyeWiden + .12 * guilty,
+      tilt: .10 * guilty,
+      furrow: .025 * guilty,
+      eye: 1 + .23 * eyeWiden - .07 * guilty,
+      cheek: .16 + .035 * guilty
+    };
+    const glance = smoothstep(2.7, 3.55, t);
+    const lookTarget = V(THREE.MathUtils.lerp(-1.00, .70, glance), 2.18, THREE.MathUtils.lerp(-1.75, .10, glance));
+    character.evaluate(t, { pose: poseStart, poseB: curiousPose, blend: Math.min(.98, lean * .96 + anticipation * .045), expression, lookAt: lookTarget });
+
+    const push = smoothstep(0, 4, t);
+    const swayPhase = t * 1.25 + handSeed;
+    camera.position.set(
+      THREE.MathUtils.lerp(-.04, -.10, push) + Math.sin(swayPhase) * .004,
+      THREE.MathUtils.lerp(2.45, 2.00, push) + Math.cos(swayPhase * .83) * .004,
+      THREE.MathUtils.lerp(8.35, 5.35, push)
+    );
+    cameraTarget.set(
+      THREE.MathUtils.lerp(.02, -.12, push) + Math.sin(swayPhase * .71) * .004,
+      THREE.MathUtils.lerp(1.32, 1.42, push) + Math.cos(swayPhase) * .004,
+      .10
+    );
+    camera.fov = THREE.MathUtils.lerp(43, 35, push);
+    camera.aspect = renderer.domElement.width / Math.max(renderer.domElement.height, 1);
+    camera.lookAt(cameraTarget);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
+    character.root.updateMatrixWorld(true);
+    faceFocus.copy(character.root.localToWorld(V(0, 2.20, .285)));
+    post.setFocus(faceFocus);
+    scene.updateMatrixWorld(true);
+    return { time: t, doorOpen, focus: faceFocus.clone() };
+  }
+  scene.evaluate = evaluate;
+  evaluate(0);
+
+  return {
+    scene, camera, character, post, fridge,
+    evaluate,
+    render(time = 0) {
+      evaluate(time);
+      post.render(time);
+    },
+    dispose() { post.dispose(); }
+  };
+}
+
+export default createKitchenScene;
