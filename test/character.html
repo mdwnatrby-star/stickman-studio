@@ -32,12 +32,12 @@ grad.addColorStop(0, '#0b2036'); grad.addColorStop(.54, '#123b60'); grad.addColo
 ctx.fillStyle = grad; ctx.fillRect(0, 0, 4, 256);
 const bg = new THREE.CanvasTexture(backdrop); bg.colorSpace = THREE.SRGBColorSpace; scene.background = bg;
 scene.fog = new THREE.Fog(0x1b274f, 10, 24);
-scene.add(new THREE.HemisphereLight(0xc4dcff, 0x171b42, .88));
+scene.add(new THREE.HemisphereLight(0xc4dcff, 0x24264c, 1.35));
 const key = new THREE.DirectionalLight(0xffd9b7, 3.35); key.position.set(-3.7, 6.5, 4.5); key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024); key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
 key.shadow.camera.top = 4.5; key.shadow.camera.bottom = -1.2; key.shadow.camera.near = .5; key.shadow.camera.far = 14;
 key.shadow.bias = -.00025; key.shadow.normalBias = .025; key.shadow.radius = 5; scene.add(key);
-const fill = new THREE.DirectionalLight(0x91a8ff, .9); fill.position.set(4, 3, 3); scene.add(fill);
+const fill = new THREE.DirectionalLight(0x9bc2cf, 1.45); fill.position.set(4, 3, 3); scene.add(fill);
 const rim = new THREE.DirectionalLight(0xff8658, 1.65); rim.position.set(-3, 3.6, -4); scene.add(rim);
 const floor = new THREE.Mesh(new THREE.CircleGeometry(80, 96), new THREE.MeshStandardMaterial({ color: 0x1c274d, roughness: .82 }));
 floor.rotation.x = -Math.PI / 2; floor.position.y = -.012; floor.receiveShadow = true; scene.add(floor);
@@ -48,7 +48,7 @@ const postPipeline = createPost(renderer, scene, camera);
 function setCamera(kind) {
   if (kind === 'front') camera.position.set(0, 1.92, 5.45);
   else if (kind === 'side') camera.position.set(5.45, 1.92, .08);
-  else if (kind === 'face') { camera.fov = 28; camera.position.set(0, 2.16, 2.90); target.set(0, 2.20, 0); camera.lookAt(target); camera.updateProjectionMatrix(); return; }
+  else if (kind === 'face') { camera.fov = 24; camera.position.set(0, 1.80, 1.52); target.set(0, 1.80, 0); camera.lookAt(target); camera.updateProjectionMatrix(); return; }
   else camera.position.set(1.50, 1.92, 5.25);
   camera.fov = 32; target.set(0, 1.30, 0); camera.lookAt(target); camera.updateProjectionMatrix();
 }
@@ -58,7 +58,7 @@ function drawView(x, w, view, pose, expression, t, lookAt, postMode = false) {
   character.evaluate(t, { pose, expression, lookAt });
   if (postMode) {
     character.root.updateMatrixWorld(true);
-    postPipeline.setFocus(character.root.localToWorld(new THREE.Vector3(0, 2.20, .30)));
+    postPipeline.setFocus(character.root.localToWorld(new THREE.Vector3(0, 1.80, .10)));
     postPipeline.render(t);
   } else {
     renderer.render(scene, camera);
@@ -174,9 +174,9 @@ window.facePixelBounds = () => {
   character.root.updateMatrixWorld(true);
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
   const points = [];
-  for (const x of [-.34, .34]) for (const y of [-.31, .31]) {
-    const world = character.root.localToWorld(new THREE.Vector3(x, 2.20 + y, 0));
-    const projected = world.project(camera);
+  const headBounds = new THREE.Box3().setFromObject(character.parts.exposedSkin.find(mesh => mesh.userData.allowedSkin === 'face'));
+  for (const x of [headBounds.min.x, headBounds.max.x]) for (const y of [headBounds.min.y, headBounds.max.y]) {
+    const projected = new THREE.Vector3(x, y, headBounds.max.z).project(camera);
     points.push([(projected.x * .5 + .5) * size.x, (.5 - projected.y * .5) * size.y]);
   }
   return {
@@ -227,7 +227,7 @@ window.measurePostCase = (name, n = 12) => {
   const post = name === 'baseline' ? null : createPost(renderer, scene, camera, settings);
   if (post) {
     character.root.updateMatrixWorld(true);
-    post.setFocus(character.root.localToWorld(new THREE.Vector3(0, 2.20, .30)));
+    post.setFocus(character.root.localToWorld(new THREE.Vector3(0, 1.80, .10)));
   }
   const gl = renderer.getContext();
   const pixel = new Uint8Array(4);
@@ -255,6 +255,81 @@ window.measureReadbackFrames = (n = 12) => {
   return (performance.now() - start) / n;
 };
 window.renderOneFrame = (t) => window.renderShot('A', t);
+window.renderCharacterProof = name => {
+  const views = {
+    front: { position: [0, 1.02, 5.20], target: [0, 1.00, 0], yaw: 0, fov: 27 },
+    'three-quarter': { position: [0, 1.02, 5.20], target: [0, 1.00, 0], yaw: .38, fov: 27 },
+    side: { position: [5.20, 1.02, 0], target: [0, 1.00, 0], yaw: 0, fov: 27 },
+    'face-close-up': { position: [0, 1.80, 1.52], target: [0, 1.80, 0], yaw: 0, fov: 24 }
+  };
+  const view = views[name];
+  if (!view) throw new Error(`Unknown character proof view: ${name}`);
+  renderer.setScissorTest(false);
+  renderer.setSize(720, 1280, false);
+  character.root.rotation.set(0, view.yaw, 0);
+  character.evaluate(0, { pose: 'idle', expression: 'neutral' });
+  camera.aspect = 720 / 1280;
+  camera.position.set(...view.position);
+  camera.fov = view.fov;
+  camera.lookAt(...view.target);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
+  character.root.updateMatrixWorld(true);
+  postPipeline.setFocus(character.root.localToWorld(new THREE.Vector3(0, name === 'face-close-up' ? 1.80 : 1.15, name === 'face-close-up' ? .08 : 0)));
+  postPipeline.setDofEnabled(false);
+  postPipeline.render(0);
+  return true;
+};
+window.inspectCharacterBuild = () => {
+  character.root.updateMatrixWorld(true);
+  const skinMeshes = [];
+  const garmentMeshes = [];
+  character.root.traverse(object => {
+    if (!object.isMesh) return;
+    if (object.material?.name === 'exposed-skin-only') skinMeshes.push({ name: object.name, allowedSkin: object.userData.allowedSkin ?? null, garment: object.userData.garment ?? null });
+    if (object.userData.garment) garmentMeshes.push({ name: object.name, garment: object.userData.garment, part: object.userData.garmentPart ?? null, geometryType: object.geometry?.type ?? null, roughness: object.material?.roughness ?? null, metalness: object.material?.metalness ?? null, bump: Boolean(object.material?.bumpMap) });
+  });
+  const head = character.parts.exposedSkin.find(mesh => mesh.userData.allowedSkin === 'face');
+  const headBounds = new THREE.Box3().setFromObject(head);
+  const shirt = character.parts.garments.shirt.find(mesh => mesh.name === 'tailored shirt torso');
+  const shirtBounds = new THREE.Box3().setFromObject(shirt);
+  return {
+    measured: character.root.userData.measuredProportions,
+    headBounds: { width: headBounds.max.x - headBounds.min.x, height: headBounds.max.y - headBounds.min.y },
+    shirtBounds: shirtBounds.getSize(new THREE.Vector3()).toArray(),
+    garments: garmentMeshes,
+    skinMeshes
+  };
+};
+window.measureCharacterProof = name => {
+  const start = performance.now();
+  window.renderCharacterProof(name);
+  const sync = new Uint8Array(4);
+  renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, sync);
+  const elapsedMs = performance.now() - start;
+  return { elapsedMs, ...window.readCharacterMetrics() };
+};
+window.faceProofAt360 = () => {
+  const reduced = document.createElement('canvas'); reduced.width = 360; reduced.height = 640;
+  reduced.getContext('2d').drawImage(renderer.domElement, 0, 0, 360, 640);
+  return reduced.toDataURL('image/png');
+};
+window.readCharacterMetrics = () => {
+  const gl = renderer.getContext();
+  const width = renderer.domElement.width, height = renderer.domElement.height;
+  const pixels = new Uint8Array(width * height * 4);
+  gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+  let lumaSum = 0, blown = 0, black = 0;
+  for (let index = 0; index < pixels.length; index += 4) {
+    const r = pixels[index], g = pixels[index + 1], b = pixels[index + 2];
+    const luma = .2126 * r + .7152 * g + .0722 * b;
+    lumaSum += luma;
+    if (luma > 245) blown++;
+    if (r <= 3 && g <= 3 && b <= 3) black++;
+  }
+  const count = width * height;
+  return { meanLuma: lumaSum / count, blownPercent: 100 * blown / count, blackPixelPercent: 100 * black / count };
+};
 window.ready = true;
 </script>
 </body>

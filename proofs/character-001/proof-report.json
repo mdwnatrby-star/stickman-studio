@@ -1,0 +1,439 @@
+{
+  "design": "docs/character/001-design-brief.md",
+  "environment": {
+    "hostname": "e2b.local",
+    "platform": "linux",
+    "arch": "x64",
+    "release": "6.1.158+",
+    "node": "v22.22.3"
+  },
+  "renderer": "Headless Chromium / SwiftShader, 720x1280, antialias on, existing post chain enabled",
+  "geometry": {
+    "totalHeight": 1.9700000000000002,
+    "headHeight": 0.2549999999999999,
+    "headWidth": 0.205,
+    "visibleNeckGap": 0.0475000000000001,
+    "shoulderSpan": 0.4,
+    "wristY": 0.7299469271677286,
+    "shirtHemY": 0.8350000059604645,
+    "shirtShoulderToHemLength": 0.6449999940395355,
+    "shirtWaistbandOverlap": 0.052499994844198206,
+    "shirtShoulderWidth": 0.3840000033378601,
+    "waistWidth": 0.25,
+    "hipWidth": 0.2915247553152527,
+    "headToHeight": 0.12944162436548218,
+    "headToShoulder": 0.5125,
+    "upperArmLength": 0.395,
+    "forearmLength": 0.36500000000000005,
+    "upperLegLength": 0.435,
+    "lowerLegLength": 0.46499999999999997,
+    "shoeBounds": [
+      0.14550475066478258,
+      0.11499999999999999,
+      0.2785912203576256
+    ],
+    "shirtBounds": [
+      0.3840000033378601,
+      0.6500000059604645,
+      0.2918400168418884
+    ]
+  },
+  "geometryChecks": {
+    "totalHeightWithinBrief": true,
+    "headNarrowerThanShoulders": true,
+    "correctHeadHeight": true,
+    "fittedWaist": true,
+    "shortNeckReveal": true,
+    "wristsAtMidThigh": true,
+    "shirtTailOverlapsWaistband": true,
+    "curvedTrouserFly": true,
+    "shirtMaterialCoverage": true,
+    "trouserMaterialCoverage": true,
+    "shoesPresent": true,
+    "deliberateHair": true,
+    "noSkinMeshesOutsideAllowedAreas": true
+  },
+  "clothingCounts": {
+    "shirt": 14,
+    "trousers": 9,
+    "shoes": 14,
+    "hair": 7
+  },
+  "allowedSkinMeshCount": 43,
+  "skinMeshes": [
+    {
+      "name": "short tapered exposed neck above the shirt neckline",
+      "allowedSkin": "neck",
+      "garment": null
+    },
+    {
+      "name": "matte face and head",
+      "allowedSkin": "face",
+      "garment": null
+    },
+    {
+      "name": "left ear",
+      "allowedSkin": "ear",
+      "garment": null
+    },
+    {
+      "name": "right ear",
+      "allowedSkin": "ear",
+      "garment": null
+    },
+    {
+      "name": "subtle shaped nose tip",
+      "allowedSkin": "face-detail",
+      "garment": null
+    },
+    {
+      "name": "shaped narrow palm",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "little proximal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "little finger joint",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "little distal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "little fingertip",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "ring proximal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "ring finger joint",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "ring distal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "ring fingertip",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "middle proximal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "middle finger joint",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "middle distal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "middle fingertip",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "index proximal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "index finger joint",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "index distal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "index fingertip",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "thumb base",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "thumb tip",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "shaped narrow palm",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "little proximal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "little finger joint",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "little distal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "little fingertip",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "ring proximal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "ring finger joint",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "ring distal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "ring fingertip",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "middle proximal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "middle finger joint",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "middle distal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "middle fingertip",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "index proximal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "index finger joint",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "index distal phalanx",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "index fingertip",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "thumb base",
+      "allowedSkin": "hand",
+      "garment": null
+    },
+    {
+      "name": "thumb tip",
+      "allowedSkin": "hand",
+      "garment": null
+    }
+  ],
+  "gates": {
+    "maxFrameMs": 700,
+    "maxBlownPixelPercent": 12
+  },
+  "proofFrames": {
+    "front": {
+      "samples": [
+        {
+          "elapsedMs": 403.19999999995343,
+          "meanLuma": 39.17717614648994,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.1023220486111111
+        },
+        {
+          "elapsedMs": 385.89999999990687,
+          "meanLuma": 39.17717614648994,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.1023220486111111
+        },
+        {
+          "elapsedMs": 416.60000000009313,
+          "meanLuma": 39.17717614648994,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.1023220486111111
+        },
+        {
+          "elapsedMs": 390.5999999998603,
+          "meanLuma": 39.17717614648994,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.1023220486111111
+        },
+        {
+          "elapsedMs": 405.69999999995343,
+          "meanLuma": 39.17717614648994,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.1023220486111111
+        }
+      ],
+      "meanMs": 400.3999999999534,
+      "maxMs": 416.60000000009313,
+      "worstBlownPercent": 0,
+      "minimumMeanLuma": 39.17717614648994
+    },
+    "three-quarter": {
+      "samples": [
+        {
+          "elapsedMs": 387.19999999995343,
+          "meanLuma": 38.950061704653095,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.2631293402777778
+        },
+        {
+          "elapsedMs": 390,
+          "meanLuma": 38.950061704653095,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.2631293402777778
+        },
+        {
+          "elapsedMs": 388.30000000004657,
+          "meanLuma": 38.950061704653095,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.2631293402777778
+        },
+        {
+          "elapsedMs": 376.29999999981374,
+          "meanLuma": 38.950061704653095,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.2631293402777778
+        },
+        {
+          "elapsedMs": 390.60000000009313,
+          "meanLuma": 38.950061704653095,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.2631293402777778
+        }
+      ],
+      "meanMs": 386.4799999999814,
+      "maxMs": 390.60000000009313,
+      "worstBlownPercent": 0,
+      "minimumMeanLuma": 38.950061704653095
+    },
+    "side": {
+      "samples": [
+        {
+          "elapsedMs": 409.80000000004657,
+          "meanLuma": 41.16724747127316,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.3963758680555556
+        },
+        {
+          "elapsedMs": 386.19999999995343,
+          "meanLuma": 41.16724747127316,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.3963758680555556
+        },
+        {
+          "elapsedMs": 373.60000000009313,
+          "meanLuma": 41.16724747127316,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.3963758680555556
+        },
+        {
+          "elapsedMs": 387.30000000004657,
+          "meanLuma": 41.16724747127316,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.3963758680555556
+        },
+        {
+          "elapsedMs": 386.9000000001397,
+          "meanLuma": 41.16724747127316,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.3963758680555556
+        }
+      ],
+      "meanMs": 388.76000000005587,
+      "maxMs": 409.80000000004657,
+      "worstBlownPercent": 0,
+      "minimumMeanLuma": 41.16724747127316
+    },
+    "face-close-up": {
+      "samples": [
+        {
+          "elapsedMs": 348.89999999990687,
+          "meanLuma": 52.223175164956565,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.2845052083333333
+        },
+        {
+          "elapsedMs": 355.69999999995343,
+          "meanLuma": 52.223175164956565,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.2845052083333333
+        },
+        {
+          "elapsedMs": 383.60000000009313,
+          "meanLuma": 52.223175164956565,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.2845052083333333
+        },
+        {
+          "elapsedMs": 349.89999999990687,
+          "meanLuma": 52.223175164956565,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.2845052083333333
+        },
+        {
+          "elapsedMs": 355.19999999995343,
+          "meanLuma": 52.223175164956565,
+          "blownPercent": 0,
+          "blackPixelPercent": 0.2845052083333333
+        }
+      ],
+      "meanMs": 358.65999999996274,
+      "maxMs": 383.60000000009313,
+      "worstBlownPercent": 0,
+      "minimumMeanLuma": 52.223175164956565
+    }
+  },
+  "failures": []
+}
