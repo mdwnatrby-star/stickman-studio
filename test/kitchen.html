@@ -36,6 +36,24 @@ window.renderKitchen = (time) => {
   renderer.getContext().readPixels(360, 640, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, pixel);
   return performance.now() - start;
 };
+window.readKitchenMetrics = () => {
+  const gl = renderer.getContext();
+  const width = renderer.domElement.width, height = renderer.domElement.height;
+  const pixels = new Uint8Array(width * height * 4);
+  gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+  let lumaSum = 0, blown = 0, centralSum = 0, centralCount = 0;
+  const x0 = Math.floor(width * .30), x1 = Math.ceil(width * .70);
+  const y0 = Math.floor(height * .30), y1 = Math.ceil(height * .70);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const index = (y * width + x) * 4;
+    const luma = .2126 * pixels[index] + .7152 * pixels[index + 1] + .0722 * pixels[index + 2];
+    lumaSum += luma;
+    if (luma > 245) blown++;
+    if (x >= x0 && x < x1 && y >= y0 && y < y1) { centralSum += luma; centralCount++; }
+  }
+  const pixelCount = width * height;
+  return { meanLuma: lumaSum / pixelCount, blownPercent: 100 * blown / pixelCount, centralMeanLuma: centralSum / centralCount };
+};
 window.ready = true;
 </script>
 </body>

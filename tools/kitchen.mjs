@@ -35,7 +35,8 @@ try {
     headless: 'new',
     args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
   });
-  const page = await browser.newPage({ viewport: { width: 720, height: 1280 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 720, height: 1280, deviceScaleFactor: 1 });
   const browserErrors = [];
   page.on('console', message => {
     if (message.type() === 'error') { browserErrors.push(message.text()); console.error('Browser:', message.text()); }
@@ -51,12 +52,22 @@ try {
 
   const times = [0, 2, 4];
   const timings = [];
+  const frameMetrics = [];
+  const failures = [];
   for (let index = 0; index < times.length; index++) {
     const time = times[index];
     await page.evaluate(t => window.renderKitchen(t), time); // warm shader programs and targets for this pose
     const elapsed = await page.evaluate(t => window.renderKitchen(t), time);
     timings.push({ time, elapsed });
-    console.log(`Kitchen t=${time.toFixed(1)}s, post render + one-pixel gl.readPixels: ${elapsed.toFixed(2)} ms`);
+    const metrics = await page.evaluate(() => window.readKitchenMetrics());
+    frameMetrics.push({ time, ...metrics });
+    console.log(`Kitchen t=${time.toFixed(1)}s: mean luma ${metrics.meanLuma.toFixed(2)}/255; blown pixels (>245 luma) ${metrics.blownPercent.toFixed(2)}%`);
+    if (metrics.blownPercent > 12) failures.push(`t=${time.toFixed(1)}s blown pixels ${metrics.blownPercent.toFixed(2)}% exceeds 12%`);
+    if (time === 0 && metrics.meanLuma < 20) failures.push(`t=0 mean luma ${metrics.meanLuma.toFixed(2)} is below 20/255`);
+    if (time === 4) {
+      console.log(`Kitchen t=4.0s: central 40% mean luma ${metrics.centralMeanLuma.toFixed(2)}/255`);
+      if (metrics.centralMeanLuma < 45) failures.push(`t=4 central 40% mean luma ${metrics.centralMeanLuma.toFixed(2)} is below 45/255`);
+    }
     await page.screenshot({ path: path.join(out, `kitchen-${time}.png`), type: 'png', fullPage: false, captureBeyondViewport: false });
     await page.evaluate(slot => window.kitchenSheetContext.drawImage(document.querySelector('#stage'), slot * 360, 0, 360, 640), index);
   }
@@ -68,10 +79,14 @@ try {
     'Headless Chrome / SwiftShader; 720x1280; antialias on.',
     'One unmeasured warmup render per time point; reported post timings include composer.render and one-pixel gl.readPixels synchronization (not gl.finish).',
     ...timings.map(({ time, elapsed }) => `t=${time.toFixed(1)}s: ${elapsed.toFixed(2)} ms/frame`),
+    ...frameMetrics.map(({ time, meanLuma, blownPercent, centralMeanLuma }) => `t=${time.toFixed(1)}s: mean luma ${meanLuma.toFixed(2)}/255; blown pixels (>245 luma) ${blownPercent.toFixed(2)}%${time === 4 ? `; central 40% mean luma ${centralMeanLuma.toFixed(2)}/255` : ''}`),
+    'Frame-zero readability target: mean luma >28/255; hard failure below 20/255.',
+    'Frame-four central-box hard floor: 45/255; blown-pixel hard ceiling: 12% per still.',
     'Full post chain budget: <=700 ms/frame.'
   ].join('\n') + '\n';
   fs.writeFileSync(path.join(out, 'timing-kitchen.txt'), report);
   console.log(report);
+  if (failures.length) throw new Error(`Kitchen image acceptance checks failed:\n- ${failures.join('\n- ')}`);
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
