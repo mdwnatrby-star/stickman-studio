@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Character 002 — appeal concepts</title>
+<style>
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#efe4d3;color:#3f3831;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  canvas{display:block;width:100vw;height:100vh}
+  #caption{position:fixed;top:28px;left:0;right:0;text-align:center;font-size:18px;font-weight:650;letter-spacing:.16em;color:rgba(63,56,49,.72);pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas><div id="caption">CHARACTER 002 · CONCEPT</div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { createCharacterConcepts } from '/src/character-concepts.js';
+const canvas=document.querySelector('#stage');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,alpha:false});
+renderer.setPixelRatio(1);renderer.setSize(720,1280,false);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;renderer.shadowMap.enabled=false;
+const concepts=createCharacterConcepts(renderer);window.concepts=concepts;
+window.renderConcept=(id,view='front',silhouette=false)=>{const result=concepts.render(id,view,silhouette);document.querySelector('#caption').textContent=`CHARACTER 002 · ${result.title}${silhouette?' · SILHOUETTE':''}`;return result};
+window.measureConcept=(id,view='front',silhouette=false)=>{const start=performance.now();window.renderConcept(id,view,silhouette);const pixel=new Uint8Array(4);renderer.getContext().readPixels(360,640,1,1,renderer.getContext().RGBA,renderer.getContext().UNSIGNED_BYTE,pixel);return performance.now()-start};
+window.readConceptMetrics=()=>{const gl=renderer.getContext(),width=renderer.domElement.width,height=renderer.domElement.height,pixels=new Uint8Array(width*height*4);gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);let lumaSum=0,blown=0,dark=0;for(let i=0;i<pixels.length;i+=4){const l=.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2];lumaSum+=l;if(l>245)blown++;if(l<40)dark++;}const count=width*height;return{width,height,meanLuma:lumaSum/count,blownPercent:100*blown/count,darkPixelPercent:100*dark/count};};
+window.conceptReady=true;window.renderConcept('pip','front');
+</script>
+</body>
+</html>

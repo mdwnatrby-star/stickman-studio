@@ -5,6 +5,9 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 
+if (process.argv.includes('--concepts')) {
+  await import('./character-concepts-proof.mjs');
+} else {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'proofs', 'character-001');
 fs.mkdirSync(out, { recursive: true });
@@ -111,4 +114,5 @@ try {
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
+}
 }

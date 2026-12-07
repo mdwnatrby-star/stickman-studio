@@ -1,0 +1,134 @@
+{
+  "task": "Character 002 appeal-first concept comparison; concept geometry only, not a production character",
+  "renderer": "Headless Chromium / SwiftShader, 720x1280, antialias on",
+  "concepts": [
+    {
+      "id": "pip",
+      "title": "Pip — the round pebble"
+    },
+    {
+      "id": "moss",
+      "title": "Moss — the soft pear"
+    },
+    {
+      "id": "skip",
+      "title": "Skip — the springy comma"
+    }
+  ],
+  "gates": {
+    "maxFrameMs": 700,
+    "maxBlownPercent": 12,
+    "silhouetteDarkPixelPercent": [
+      1,
+      28
+    ]
+  },
+  "frames": [
+    {
+      "concept": "pip",
+      "view": "front",
+      "maxMs": 65.3000000002794,
+      "meanMs": 58.94000000013038,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 220.47365447408922,
+      "blownPercent": 0,
+      "darkPixelPercent": 0.2173394097222222
+    },
+    {
+      "concept": "pip",
+      "view": "face",
+      "maxMs": 59.799999999813735,
+      "meanMs": 56.72000000011176,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 212.1666551183084,
+      "blownPercent": 0,
+      "darkPixelPercent": 0.4044053819444444
+    },
+    {
+      "concept": "pip",
+      "view": "silhouette",
+      "maxMs": 39.5,
+      "meanMs": 39.16000000005588,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 196.6390598171734,
+      "blownPercent": 0,
+      "darkPixelPercent": 14.570421006944445
+    },
+    {
+      "concept": "moss",
+      "view": "front",
+      "maxMs": 65.3000000002794,
+      "meanMs": 62.56000000005588,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 219.1254207752706,
+      "blownPercent": 0,
+      "darkPixelPercent": 0.2588975694444444
+    },
+    {
+      "concept": "moss",
+      "view": "face",
+      "maxMs": 61.5,
+      "meanMs": 60.33999999994412,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 213.0140707028013,
+      "blownPercent": 0,
+      "darkPixelPercent": 0.0906032986111111
+    },
+    {
+      "concept": "moss",
+      "view": "silhouette",
+      "maxMs": 47,
+      "meanMs": 44.84000000003725,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 194.15372021240609,
+      "blownPercent": 0,
+      "darkPixelPercent": 15.70974392361111
+    },
+    {
+      "concept": "skip",
+      "view": "front",
+      "maxMs": 55,
+      "meanMs": 54.46000000014901,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 219.98881091552332,
+      "blownPercent": 0,
+      "darkPixelPercent": 0.09971788194444445
+    },
+    {
+      "concept": "skip",
+      "view": "face",
+      "maxMs": 57.60000000009313,
+      "meanMs": 53.700000000093134,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 212.6713519520536,
+      "blownPercent": 0,
+      "darkPixelPercent": 0.3151041666666667
+    },
+    {
+      "concept": "skip",
+      "view": "silhouette",
+      "maxMs": 42.5,
+      "meanMs": 40.83999999994412,
+      "width": 720,
+      "height": 1280,
+      "meanLuma": 198.25492025486852,
+      "blownPercent": 0,
+      "darkPixelPercent": 13.845269097222221
+    }
+  ],
+  "failures": [],
+  "environment": {
+    "hostname": "e2b.local",
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v22.22.3"
+  }
+}

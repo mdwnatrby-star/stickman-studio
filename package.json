@@ -6,7 +6,8 @@
   "scripts": {
     "still": "node tools/still.mjs",
     "test:character": "node --test test/character.test.mjs",
-    "proof:character": "node tools/character-proof.mjs"
+    "proof:character": "node tools/character-proof.mjs",
+    "proof:character:concepts": "node tools/character-proof.mjs --concepts"
   },
   "dependencies": {
     "puppeteer-core": "^23.11.1",

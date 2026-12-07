@@ -23,7 +23,7 @@ All dimensions are provisional world units for a 2.00-unit-tall figure, measured
 
 **Shape language:** compact circles and soft capsules. A large nearly circular head sits over a small pebble-shaped torso; limbs are short, tapered arcs rather than cylinders. The head leans a few degrees and one shoulder sits higher. Feet turn outward by different amounts. In silhouette, Pip should feel like one friendly, slightly lopsided pebble with separated hands and feet—not a ball stacked on a tube body.
 
-**Proportion sheet (2.00 units):** head 0.43 high × 0.42 wide; eye line 58% down from crown; each visible eye opening 0.052 diameter (about 12% of head height); soft torso 0.47 high, maximum span 0.37; shoulder span 0.34; upper arm 0.30, forearm 0.28; hand/palm 0.12; upper leg 0.38, lower leg 0.40; low rounded shoe 0.16 high. Rest-pose head tilt 6°, shoulder counter-tilt 5°, pelvis counter-tilt 4°; one knee flexed about 8°.
+**Proportion sheet (2.00-unit target):** head 0.43 high × 0.42 wide; eye line 58% down from crown; each visible eye opening 0.052 diameter (about 12% of head height); soft torso 0.58 high, maximum span 0.36; shoulder span 0.34; upper arm about 0.22, forearm about 0.15; hand/palm 0.12; upper leg about 0.47, lower leg about 0.27; low rounded shoe 0.16 high. Rest-pose head tilt 6°, shoulder counter-tilt 5°, pelvis counter-tilt 4°; one knee flexed about 8°.
 
 **Palette:** oat-cream body/face, warm persimmon accent, muted teal secondary; dark warm-brown facial marks with soft contrast, not black machine parts.
 
@@ -35,7 +35,7 @@ All dimensions are provisional world units for a 2.00-unit-tall figure, measured
 
 **Shape language:** circles gathered into a pear/bean silhouette: round head, broad soft belly tapering to small feet, with an unmistakable waist curve. A drooping leaf-like hair tuft and a slightly askew collar make the top silhouette memorable. The torso bends into a relaxed C and the arms hang at different angles; it must not read as a coat over a rigid stick.
 
-**Proportion sheet (2.00 units):** head 0.38 high × 0.37 wide; eye line 56% down from crown; each visible eye opening 0.047 diameter (about 12% of head height); pear torso 0.63 high, 0.43 maximum belly span narrowing to 0.29 at shoulder; shoulder span 0.32; upper arm 0.34, forearm 0.31; hand/palm 0.13; upper leg 0.34, lower leg 0.37; softly oval shoe 0.17 high. Rest-pose torso C-curve offset 0.08 from shoulder to hip; head cant 4°; one elbow relaxed outward and the opposite hand near the belly.
+**Proportion sheet (2.00-unit target):** head 0.38 high × 0.37 wide; eye line 56% down from crown; each visible eye opening 0.047 diameter (about 12% of head height); pear torso 0.71 high, 0.44 maximum belly span narrowing to about 0.24 at its top; shoulder span 0.34; upper arm about 0.22, forearm about 0.16; hand/palm 0.12; upper leg about 0.44, lower leg about 0.27; softly oval shoe 0.17 high. Rest-pose torso C-curve offset 0.08 from shoulder to hip; head cant 7°; one elbow relaxed outward and the opposite hand near the belly.
 
 **Palette:** soft sage, butter-yellow face highlights, dusty coral cheek/mouth accent; keep values separated enough that the filled-black shape remains the first read.
 
@@ -47,7 +47,7 @@ All dimensions are provisional world units for a 2.00-unit-tall figure, measured
 
 **Shape language:** rounded forms arranged along a bold comma/S rhythm: a round head tipped forward, a compact curved torso, one raised shoulder, one loose arm, and a bent lead knee. Limbs are flexible, tapered arcs with visible elbows and wrists; balloon-soft hands and shoes punctuate the silhouette. This is the most energetic option, but its outline must still be simple enough to recognize as a black thumbnail.
 
-**Proportion sheet (2.00 units):** head 0.36 high × 0.35 wide; eye line 55% down from crown; each visible eye opening 0.044 diameter (about 12% of head height); torso 0.52 high × 0.33 maximum span; shoulder span 0.35; upper arm 0.38, forearm 0.34; hand/palm 0.14; upper leg 0.39, lower leg 0.40; soft shoe 0.18 high. Rest-pose line of action curves 0.12 laterally from crown through hip; head tilt 8°; one arm lifted in a loose C and the opposite wrist turned inward; lead foot points outward while the planted foot carries the weight.
+**Proportion sheet (2.00-unit target):** head 0.36 high × 0.35 wide; eye line 55% down from crown; each visible eye opening 0.044 diameter (about 12% of head height); torso 0.72 high × 0.33 maximum span; shoulder span 0.30; upper arm about 0.26, forearm about 0.21; hand/palm 0.12; upper leg about 0.44, lower leg about 0.31; soft shoe 0.18 high. Rest-pose line of action curves 0.12 laterally from crown through hip; head tilt 8°; one arm lifted in a loose C and the opposite wrist turned inward; lead foot points outward while the planted foot carries the weight.
 
 **Palette:** pale lilac, warm peach, and deep plum/ink details, with a small marigold accent. Keep large areas matte and soft; avoid metallic shine.
 
