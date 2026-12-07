@@ -344,8 +344,8 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
   const foreGeo = limbGeometry(.036, .027);
   const thighGeo = limbGeometry(.066, .045);
   const shinGeo = limbGeometry(.045, .031);
-  const fingerSegmentGeo = gradientSphere(new THREE.CapsuleGeometry(.0085, .024, 2, 8));
-  const thumbGeo = gradientSphere(new THREE.CapsuleGeometry(.011, .024, 2, 8));
+  const fingerSegmentGeo = gradientSphere(new THREE.CapsuleGeometry(.0085, .024, 2, 6));
+  const thumbGeo = gradientSphere(new THREE.CapsuleGeometry(.011, .024, 2, 6));
   for (let i = 0; i < 2; i++) {
     armUpper.push(mesh(armGeo, skin, rig));
     armLower.push(mesh(foreGeo, skin, rig));

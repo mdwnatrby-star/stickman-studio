@@ -427,7 +427,8 @@ export function createKitchenScene(renderer, options = {}) {
     fridge.hinge.rotation.y = THREE.MathUtils.lerp(-25 * Math.PI / 180, -Math.PI * .62, doorOpen);
     // Slight post-open door rebound stays deterministic when the timeline is scrubbed.
     fridge.hinge.rotation.y -= Math.sin(t * 4.2 + handSeed) * .012 * doorOpen * (1 - smoothstep(1.0, 1.65, t));
-    fridgeFill.intensity = 1 + doorOpen;
+    // Lift the existing interior spill smoothly after the cut so the cavity reads without adding a light.
+    fridgeFill.intensity = 1 + doorOpen + 14.0 * smoothstep(3.0, 3.4, t);
     fridgeLight.intensity = 55 + 20 * doorOpen;
 
     const weightPhase = 2 * Math.PI * t / 2.4;
@@ -444,9 +445,9 @@ export function createKitchenScene(renderer, options = {}) {
     bodyPose.shoulders[1] = mixPair(restPose.shoulders[1], leaningPose.shoulders[1], armBlend);
     bodyPose.elbows[1] = THREE.MathUtils.lerp(restPose.elbows[1], leaningPose.elbows[1], armBlend);
     const reachBlend = smoothstep(1.1, 1.5, t) * (1 - smoothstep(2.6, 3.0, t));
-    // Lift the upper arm, then fold the forearm back so the wrist reaches chest height toward screen-left.
-    bodyPose.shoulders[1] = mixPair(bodyPose.shoulders[1], [2.4, 0], reachBlend);
-    bodyPose.elbows[1] = THREE.MathUtils.lerp(bodyPose.elbows[1], 3.1, reachBlend);
+    // Sweep the right arm across the torso into the fridge opening, with a visible elbow bend and raised wrist.
+    bodyPose.shoulders[1] = mixPair(bodyPose.shoulders[1], [2.32, -.70], reachBlend);
+    bodyPose.elbows[1] = THREE.MathUtils.lerp(bodyPose.elbows[1], 1.10, reachBlend);
     bodyPose.head[0] -= .07 * anticipation;
     bodyPose.head[1] = .10 * smoothstep(3.0, 3.2, t);
     bodyPose.head[0] = THREE.MathUtils.lerp(bodyPose.head[0], .06, smoothstep(3.0, 3.2, t));
@@ -487,15 +488,10 @@ export function createKitchenScene(renderer, options = {}) {
       camera.fov = THREE.MathUtils.lerp(43, 32, push);
       camera.zoom = THREE.MathUtils.lerp(1, .8, push);
     } else {
-      // A wide rear-oblique OTS push keeps his head/shoulder on the left while opening the fridge in frame.
-      const shotBPush = smoothstep(3, 5, t);
-      camera.position.set(
-        THREE.MathUtils.lerp(2.2, 1.2, shotBPush),
-        THREE.MathUtils.lerp(2.5, 2.25, shotBPush),
-        THREE.MathUtils.lerp(-4.8, -3.0, shotBPush)
-      );
+      // Hard cut to the proven in-room OTS framing; hold the camera here to avoid crossing the rear wall.
+      camera.position.set(1.2, 2.25, -3.0);
       cameraTarget.set(-1.02, 1.42, -2.32);
-      camera.fov = THREE.MathUtils.lerp(110, 100, shotBPush);
+      camera.fov = 100;
       camera.zoom = 1;
     }
     camera.aspect = renderer.domElement.width / Math.max(renderer.domElement.height, 1);
