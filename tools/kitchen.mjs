@@ -59,6 +59,7 @@ try {
     await page.evaluate(t => window.renderKitchen(t), time); // warm shader programs and targets for this pose
     const elapsed = await page.evaluate(t => window.renderKitchen(t), time);
     timings.push({ time, elapsed });
+    if (elapsed > 700) failures.push(`t=${time.toFixed(1)}s render ${elapsed.toFixed(2)} ms exceeds the 700 ms/frame budget`);
     const metrics = await page.evaluate(() => window.readKitchenMetrics());
     frameMetrics.push({ time, ...metrics });
     console.log(`Kitchen t=${time.toFixed(1)}s: mean luma ${metrics.meanLuma.toFixed(2)}/255; blown pixels (>245 luma) ${metrics.blownPercent.toFixed(2)}%`);
