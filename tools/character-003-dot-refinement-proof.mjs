@@ -59,7 +59,7 @@ try {
   if (errors.length) failures.push(...errors.map(error => `browser error: ${error}`));
   const report = {
     task: 'Character 003 / Dot refinement and six fully drawn walk-cycle silhouettes',
-    renderer: 'Canvas 2D; each walk phase is one continuous closed outer Path2D; no rig or part interpolation',
+    renderer: 'Canvas 2D; every pose is a single closed outer Path2D with shirt-filled tapered sleeves and integrated rounded mittens; POINT has one rounded extended finger nub',
     frameSize: '720x1280',
     clip: { frames: 6, fps: 6, loopCount: 2, codec: 'H.264', path: 'proofs/character-003/clips/dot-walk.mp4' },
     frames: records,
@@ -70,7 +70,8 @@ try {
   fs.writeFileSync(path.join(proofDir, 'dot-refinement-report.json'), `${JSON.stringify(report, null, 2)}\n`);
   fs.writeFileSync(path.join(proofDir, 'dot-refinement-report.txt'), [
     'Character 003 — refined Dot (local proof measurements)',
-    'Drawings: full-body front, face close-up, WALK, POINT, SIT, and six complete one-contour walk-cycle drawings with discrete opposite contacts and whole-character head/body bob; no rig or part interpolation.',
+    'Drawings: full-body front, face close-up, WALK, POINT, SIT, and six full-contour walk-cycle drawings. Arms are shirt-filled tapered forms ending in integrated rounded mittens; POINT uses one rounded pointing finger nub.',
+    'Every figure remains one closed outer contour; no joints, detached hand circles, or rig-part interpolation. Measurements are local to this sandbox.',
     'Frames: 720x1280. Clip target: 6 fps, two loops, H.264 MP4.',
     `Environment: ${os.hostname()} (${os.platform()} ${os.arch()}, Node ${process.version})`,
     ...records.map(({ name, renderMs, blownPercent }) => `${name}: ${renderMs}ms; blown=${blownPercent.toFixed(3)}%`),
