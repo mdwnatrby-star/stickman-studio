@@ -372,7 +372,7 @@ export function createKitchenScene(renderer, options = {}) {
   const lightTarget = new THREE.Object3D(); lightTarget.name = 'fridge beam target'; lightTarget.position.set(-.10, 1.32, .22); scene.add(lightTarget); fridgeLight.target = lightTarget; scene.add(fridgeLight);
   const fridgeFill = new THREE.PointLight(0xb9e5ff, 12, 3.1, 2);
   fridgeFill.name = 'refrigerator interior spill'; fridgeFill.position.set(-1.02, 1.48, -1.76); scene.add(fridgeFill);
-  const moonFill = new THREE.PointLight(0x92a9a2, 1.65, 6, 2);
+  const moonFill = new THREE.PointLight(0x9d876d, 1.05, 6, 2);
   moonFill.name = 'dim window moon fill'; moonFill.position.set(1.28, 2.38, -3.12); scene.add(moonFill);
   const ambient = new THREE.HemisphereLight(0x68818a, 0x101b1b, .30); ambient.name = 'deep teal ambient'; scene.add(ambient);
   const bounce = new THREE.PointLight(0x456a70, .6, 5, 2); bounce.position.set(2.8, 1.9, -2.4); scene.add(bounce);
