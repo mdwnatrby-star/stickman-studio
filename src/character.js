@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -343,8 +344,8 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
   const foreGeo = limbGeometry(.036, .027);
   const thighGeo = limbGeometry(.066, .045);
   const shinGeo = limbGeometry(.045, .031);
-  const fingerSegmentGeo = new THREE.CapsuleGeometry(.0085, .024, 2, 8);
-  const thumbGeo = new THREE.CapsuleGeometry(.011, .024, 2, 8);
+  const fingerSegmentGeo = gradientSphere(new THREE.CapsuleGeometry(.0085, .024, 2, 8));
+  const thumbGeo = gradientSphere(new THREE.CapsuleGeometry(.011, .024, 2, 8));
   for (let i = 0; i < 2; i++) {
     armUpper.push(mesh(armGeo, skin, rig));
     armLower.push(mesh(foreGeo, skin, rig));
@@ -357,19 +358,26 @@ export function createCharacter({ body = 0xf2ede4, accent = 0xff6a5c, seed = 1 }
     const fingerXs = [-.036, -.012, .012, .036];
     const fingerSplay = [.20, .06, -.06, -.20];
     const fingerCurl = [-.82, -.62, .62, .82];
+    const fingerPieces = [];
     for (let fingerIndex = 0; fingerIndex < 4; fingerIndex++) {
       const digit = new THREE.Group();
       digit.position.set(fingerXs[fingerIndex], .048, .014);
       digit.rotation.z = fingerSplay[fingerIndex];
-      hand.add(digit);
-      const proximal = mesh(fingerSegmentGeo, skin, digit, false);
-      proximal.position.set(0, .016, 0);
-      proximal.receiveShadow = false;
-      const distal = mesh(fingerSegmentGeo, skin, digit, false);
-      distal.position.set(-Math.sign(fingerXs[fingerIndex]) * .004, .039, .004);
-      distal.rotation.z = fingerCurl[fingerIndex];
-      distal.receiveShadow = false;
+      digit.updateMatrix();
+      const proximal = fingerSegmentGeo.clone();
+      proximal.applyMatrix4(digit.matrix.clone().multiply(new THREE.Matrix4().makeTranslation(0, .016, 0)));
+      fingerPieces.push(proximal);
+      const distal = fingerSegmentGeo.clone();
+      const distalTransform = digit.matrix.clone()
+        .multiply(new THREE.Matrix4().makeTranslation(-Math.sign(fingerXs[fingerIndex]) * .004, .039, .004))
+        .multiply(new THREE.Matrix4().makeRotationZ(fingerCurl[fingerIndex]));
+      distal.applyMatrix4(distalTransform);
+      fingerPieces.push(distal);
     }
+    const curledFingersGeo = BufferGeometryUtils.mergeGeometries(fingerPieces, false);
+    for (const piece of fingerPieces) piece.dispose();
+    const curledFingers = mesh(curledFingersGeo, skin, hand, false);
+    curledFingers.receiveShadow = false;
     const thumb = mesh(thumbGeo, skin, hand, false);
     thumb.position.set(i === 0 ? .047 : -.047, .006, .020);
     thumb.rotation.z = i === 0 ? -.82 : .82;

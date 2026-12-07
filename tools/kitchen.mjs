@@ -46,11 +46,11 @@ try {
   await page.waitForFunction('window.ready === true', { timeout: 30000 });
   await page.evaluate(() => {
     window.kitchenSheet = document.createElement('canvas');
-    window.kitchenSheet.width = 1440; window.kitchenSheet.height = 640;
+    window.kitchenSheet.width = 1800; window.kitchenSheet.height = 640;
     window.kitchenSheetContext = window.kitchenSheet.getContext('2d');
   });
 
-  const times = [0, 2, 4, 5];
+  const times = [0, 2, 3.5, 4, 5];
   const timings = [];
   const frameMetrics = [];
   const failures = [];

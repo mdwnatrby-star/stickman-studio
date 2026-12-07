@@ -443,10 +443,10 @@ export function createKitchenScene(renderer, options = {}) {
     const armBlend = doorOpen;
     bodyPose.shoulders[1] = mixPair(restPose.shoulders[1], leaningPose.shoulders[1], armBlend);
     bodyPose.elbows[1] = THREE.MathUtils.lerp(restPose.elbows[1], leaningPose.elbows[1], armBlend);
-    const reachBlend = smoothstep(1.1, 2.0, t) * (1 - smoothstep(2.6, 3.0, t));
-    // With the current .50/.46 arm segments, this reach places the wrist near sternum height.
-    bodyPose.shoulders[1] = mixPair(bodyPose.shoulders[1], [.55, 0], reachBlend);
-    bodyPose.elbows[1] = THREE.MathUtils.lerp(bodyPose.elbows[1], -1.0, reachBlend);
+    const reachBlend = smoothstep(1.1, 1.5, t) * (1 - smoothstep(2.6, 3.0, t));
+    // Lift the upper arm, then fold the forearm back so the wrist reaches chest height toward screen-left.
+    bodyPose.shoulders[1] = mixPair(bodyPose.shoulders[1], [2.4, 0], reachBlend);
+    bodyPose.elbows[1] = THREE.MathUtils.lerp(bodyPose.elbows[1], 3.1, reachBlend);
     bodyPose.head[0] -= .07 * anticipation;
     bodyPose.head[1] = .10 * smoothstep(3.0, 3.2, t);
     bodyPose.head[0] = THREE.MathUtils.lerp(bodyPose.head[0], .06, smoothstep(3.0, 3.2, t));
@@ -466,31 +466,46 @@ export function createKitchenScene(renderer, options = {}) {
     };
     const glance = smoothstep(2.95, 3.3, t);
     const lookTarget = V(THREE.MathUtils.lerp(-1.00, .55, glance), THREE.MathUtils.lerp(1.65, 1.62, glance), THREE.MathUtils.lerp(-2.25, -.25, glance));
-    if (t >= 4) lookTarget.set(.55 + Math.sin(t * 1.25 + handSeed) * .002, 1.62 + Math.cos((t * 1.25 + handSeed) * .83) * .002, -.25);
+    if (t >= 3) lookTarget.set(-1.02, 1.42, -2.32);
     character.evaluate(t, { pose: bodyPose, expression, lookAt: lookTarget, blinkTimes: [.8, 3.6] });
     rig.rotation.z += .03 * weightSway;
 
     const push = smoothstep(0, 4, t);
     const swayPhase = t * 1.25 + handSeed;
-    camera.position.set(
-      THREE.MathUtils.lerp(2.6, .55, push) + Math.sin(swayPhase) * .002,
-      THREE.MathUtils.lerp(1.75, 1.62, push) + Math.cos(swayPhase * .83) * .002,
-      THREE.MathUtils.lerp(1.6, -.25, push)
-    );
-    cameraTarget.set(
-      -.32 + Math.sin(swayPhase * .71) * .002,
-      THREE.MathUtils.lerp(1.35, 2.20, push) + Math.cos(swayPhase) * .002,
-      -1.45
-    );
-    camera.fov = THREE.MathUtils.lerp(43, 32, push);
-    camera.zoom = THREE.MathUtils.lerp(1, .8, push);
+    if (t < 3) {
+      // Shot A preserves the established right-side push-in through the smile-start cut.
+      camera.position.set(
+        THREE.MathUtils.lerp(2.6, .55, push) + Math.sin(swayPhase) * .002,
+        THREE.MathUtils.lerp(1.75, 1.62, push) + Math.cos(swayPhase * .83) * .002,
+        THREE.MathUtils.lerp(1.6, -.25, push)
+      );
+      cameraTarget.set(
+        -.32 + Math.sin(swayPhase * .71) * .002,
+        THREE.MathUtils.lerp(1.35, 2.20, push) + Math.cos(swayPhase) * .002,
+        -1.45
+      );
+      camera.fov = THREE.MathUtils.lerp(43, 32, push);
+      camera.zoom = THREE.MathUtils.lerp(1, .8, push);
+    } else {
+      // A wide rear-oblique OTS push keeps his head/shoulder on the left while opening the fridge in frame.
+      const shotBPush = smoothstep(3, 5, t);
+      camera.position.set(
+        THREE.MathUtils.lerp(2.2, 1.2, shotBPush),
+        THREE.MathUtils.lerp(2.5, 2.25, shotBPush),
+        THREE.MathUtils.lerp(-4.8, -3.0, shotBPush)
+      );
+      cameraTarget.set(-1.02, 1.42, -2.32);
+      camera.fov = THREE.MathUtils.lerp(110, 100, shotBPush);
+      camera.zoom = 1;
+    }
     camera.aspect = renderer.domElement.width / Math.max(renderer.domElement.height, 1);
     camera.lookAt(cameraTarget);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld(true);
     character.root.updateMatrixWorld(true);
     headPivot.updateMatrixWorld(true);
-    faceFocus.copy(headPivot.localToWorld(V(0, 0, .285)));
+    if (t < 3) faceFocus.copy(headPivot.localToWorld(V(0, 0, .285)));
+    else faceFocus.set(-1.02, 1.42, -2.32);
     post.setFocus(faceFocus);
     scene.updateMatrixWorld(true);
     return { time: t, doorOpen, facingDot, focus: faceFocus.clone() };
