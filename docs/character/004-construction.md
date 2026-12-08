@@ -1,4 +1,4 @@
-# Character 004 — geometric construction specification, v3
+# Character 004 — geometric construction specification, v4
 
 **Deliverable:** static design sheet only. No animation, scene implementation, pose sheet, or production rig is included. Character 004 remains built from scratch using geometric parts; the rejected one-contour character construction is not used.
 
@@ -115,4 +115,4 @@ The standard contour width is **0.105U = 7.35 px** at full-body size, or 3.675 p
 4. **Hand/foot/joint read:** inspect all four pages at native size and 360 px. The three fingers fan at -8°/0°/+8° and read as a relaxed hand, not a comb; the teal rounded shoe upper and 0.100U charcoal sole band read as footwear, with no skin-colored shoe panel. Forearms and shins show their 12° outward rest directions while capsule widths remain constant and no elbow/knee bulge appears.
 5. **Character read:** verify the symmetric fringe reads as hair rather than a headband, collar and waist seam read as clothing, face remains friendly/clear, and the single amber accent remains the only accent. Owner eye review is the final gate; this document does not claim owner approval.
 
-**Hold point:** no animation, pose sheet, or scene integration until the owner accepts this v3 design sheet.
+**Hold point:** no animation, pose sheet, or scene integration until the owner accepts this v4 design sheet.
