@@ -1,118 +1,126 @@
-# Character 004 — geometric construction specification, v4
+# Character 004 — geometric construction specification, v5
 
-**Deliverable:** static design sheet only. No animation, scene implementation, pose sheet, or production rig is included. Character 004 remains built from scratch using geometric parts; the rejected one-contour character construction is not used.
+**Scope:** static design sheet only. No animation, runtime rig, or extra pose sheets are included. v5 rebuilds the body language while retaining the approved face, hair, palette, amber chest mark, fanned hands, and shoe design.
 
-## Design-sheet proof files
+## Proofs
 
-Each proof is a standalone 720×1280 flat 2D page:
+All four are standalone 720×1280 flat 2D pages:
 
-- `proofs/character-004/character-004-front.png` — front view with mirrored fanned three-finger hands, rounded-toe shoes, hair, and minimal garment seams.
-- `proofs/character-004/character-004-three-quarter.png` — three-quarter view using the same part sizes and near/far overlap.
-- `proofs/character-004/character-004-face-close-up.png` — front face and clipped symmetric fringe at uniform enlargement.
-- `proofs/character-004/character-004-hand-foot-close-up.png` — enlarged hand and shoe component detail.
+- `proofs/character-004/character-004-front.png` — front view, organic torso, tapered limbs, and relaxed asymmetric rest stance.
+- `proofs/character-004/character-004-three-quarter.png` — same body geometry and pose angles, with the established head turn.
+- `proofs/character-004/character-004-face-close-up.png` — unchanged approved face and fringe.
+- `proofs/character-004/character-004-hand-foot-close-up.png` — unchanged approved finger fan and teal shoe with charcoal sole.
 
-## Coordinate system and base unit
+## Coordinate system and retained head / details
 
-Use **U = 70 px**. Full-body design coordinates are in U with (0,0) at the midpoint between the two sole contacts, x increasing to the character’s right and y increasing upward. The page is centered at x=360 px; the sole line is y=1050 px. Geometry dimensions below describe fill dimensions; centered contours use the standard outline width defined below.
+Use **U = 70 px** in the full-body sheets. Coordinates are in U, with (0,0) at the midpoint between the sole contacts; x increases to the character’s right and y upward. The page is centered at x=360 px and the sole line is y=1050 px. The head center remains (0,8.45U), with radii 1.25U × 1.35U; nominal top y=9.80U. The face features and their dimensions are unchanged from the approved sheet. The same clipped, symmetric three-ellipse fringe stays attached to the head. The front view keeps 0° head rotation; the three-quarter view rotates the head 25° about (-0.12U,8.45U).
 
-Head top y=9.80U and sole contacts y=0 give a nominal height of **9.80U (686 px)** before outline extension. Preserve the approved head, face, torso, palette, proportions, and zero-angle/reference pivot coordinates; v4 changes only the finger fan, the shoe’s single-color upper/sole treatment, and relaxed elbow/knee rest angles.
+Retained face details: eye centers (-0.38,8.52)U and (+0.38,8.52)U; eye whites radii 0.175U × 0.235U; pupils radius 0.088U; glints radius 0.026U; centered smile endpoints x=±0.24U with control point (0,7.86U). No new facial marks or hair colors are introduced.
 
-## Base primitives and body proportions
+## Body rebuild — rounded organic torso and neck
 
-| Part | Primitive | Fixed construction |
-|---|---|---|
-| Head | Ellipse | Center (0, 8.45U); radii 1.25U × 1.35U. For three-quarter, keep the radii and rotate the ellipse 25° about (-0.12U, 8.45U). |
-| Torso | Rounded rectangle | x=-1.275U, y=3.970U; width 2.550U, height 3.250U; corner radius 0.420U. Upright in both views. |
-| Upper/lower arms | Constant-width capsule segments | Core width 0.380U; joined as continuous same-width round-cap chains at the elbow, between the exact shoulder, elbow, and wrist pivots below. |
-| Upper/lower legs | Constant-width capsule segments | Core width 0.430U; joined as continuous same-width round-cap chains at the knee, between the exact hip, knee, and ankle pivots below. |
-| Chest accent | Circle | Center (0,5.45U), radius 0.220U; the only amber accent. |
+The old rounded rectangle is removed. The torso is one deterministic **rounded-trapezoid primitive** with bilateral symmetry, broad shoulders, a visible but soft waist taper, and rounded hips/belly. It is a specified cubic contour, not a hand-drawn/freeform trace:
 
-Pivots are capsule centerline endpoints; no joint balls or visible joint markers are added. The unchanged pivot table gives the zero-angle/reference skeleton. Rest bends rotate distal capsule groups about the fixed elbow and knee pivots; the wrist/hand and ankle/shoe/toe descendants follow rigidly, so the segment endpoint remains exactly on the shared joint without stretching. Draw the torso over the limbs at their attachment points.
+```text
+M -.34,6.70
+C -.65,6.68 -1.05,6.56 -1.22,6.34
+C -1.34,6.18 -1.28,5.94 -1.18,5.68
+C -1.08,5.42 -1.00,5.08 -.98,4.76
+C -.97,4.55 -1.05,4.37 -1.08,4.16
+C -1.12,3.94 -.90,3.77 -.62,3.70
+C -.30,3.62 .30,3.62 .62,3.70
+C .90,3.77 1.12,3.94 1.08,4.16
+C 1.05,4.37 .97,4.55 .98,4.76
+C 1.00,5.08 1.08,5.42 1.18,5.68
+C 1.28,5.94 1.34,6.18 1.22,6.34
+C 1.05,6.56 .65,6.68 .34,6.70
+Q 0,6.72 -.34,6.70 Z
+```
 
-## Hands — three fingers plus thumb
+The shoulder span is about 2.68U; narrowest waist span is 1.96U; rounded hip span is about 2.16U. Keep the path symmetric; do not change its left/right controls to create the relaxed pose. Fill muted teal and use the established 0.105U outer contour.
 
-Replace the former plain capsule hands. Each hand is a mirrored geometric assembly: a rounded-rectangle palm, three separated finger capsules, and one splayed thumb capsule. Every finger is the same capsule primitive and the opposite hand is an exact reflection. Use no mitten blob, fused paddle, extra digits, finger joints drawn as circles, or hand-specific freeform outline.
+Add a short visible neck: rounded rectangle x=-0.285U, y=6.36U, width 0.570U, height 0.820U, radius 0.210U, warm-peach fill and standard outline. The head overlaps its top; the shoulder/torso top overlaps its base. This leaves a short neck bridge instead of a head attached directly to shoulder corners.
 
-Hand-local coordinates use the wrist pivot as (0,0), +y upward, and +x pointing outward from the body. Reflect the complete group across its wrist axis for the other hand. The existing front wrist pivots remain **left (-2.18,4.50)U and right (2.18,4.50)U**.
+Keep the V collar at (-0.30,6.52)U → (0,6.28)U → (0.30,6.52)U and the shallow garment/waist seam (-0.78,4.45)U → (0,4.38)U → (0.78,4.45)U. Retain the single amber circle centered at (0,5.45)U, radius 0.220U. These marks rotate with the torso as part of its pose; they do not change the torso shape.
 
-| Hand part | Primitive | Exact local dimensions / placement |
-|---|---|---|
-| Palm | Rounded rectangle | x=-0.410U, y=-0.480U; width 0.820U, height 0.480U; radius 0.160U. The top edge meets the wrist pivot. |
-| Three fingers | Capsules | Each core width 0.120U. Root pivots are (-0.400,-0.400), (0,-0.400), and (0.400,-0.400)U relative to wrist. The inner, middle, and outer centerlines extend 0.420U, 0.500U, and 0.420U at outward-positive fan angles -8°, 0°, and +8° from vertical-down. The neighboring fingers differ by 8°; the center finger remains straight and longest. |
-| Thumb | Capsule | Core width 0.130U; pivot (0.320,-0.180)U relative to wrist; fixed relaxed centerline endpoint (0.650,-0.480)U. This short diagonal splays outward. |
+## Tapered limb construction
 
-These root locations are the rotation pivots: each finger and thumb is its own one-segment group rotating from its listed root; capsule length and width never change. In hand-local coordinates, the capsule tip from root (x,y), length L, and fan angle θ is (x+L·sinθ, y-L·cosθ). For front-view world coordinates, let s=-1 for left and s=+1 for right. A local point (x,y) maps to (wristX+s·x, wristY+y), so the fan is mirrored exactly. The 0.400U spacing between adjacent finger roots leaves a 0.070U dark-outline clearance with 0.120U finger cores and 0.105U outlines; at 360 px display width this gap is about 2.45 px. The detail proof makes the separation legible at larger scale too.
+Every upper/lower limb is a **rounded truncated-cone chain**: straight centerline segments between exact pivots, linearly tapered between specified endpoint widths, with round outer caps only at the limb ends. Draw each limb as one connected silhouette path so adjoining segments share a pivot and a single contour—never draw elbow or knee balls, overlapping outlined capsules, or decorative joint rings. Apply the same segment widths and lengths to the mirrored anatomical pair. At a shared joint the two segment core widths match exactly.
 
-## Shoes — rounded toe box and sole
-
-Replace the former capsule feet. Each foot is a mirrored shoe group anchored at its unchanged zero-angle ankle pivot; at rest it follows the rigid shin rotation. Use the same geometry on both sides, with local +x directed outward from the body:
-
-| Shoe part | Primitive | Exact local dimensions / placement relative to ankle |
-|---|---|---|
-| Shoe upper / toe box | Rounded rectangle | x=-0.350U, y=-0.400U; width 1.350U, height 0.440U; corner radius 0.220U (a rounded toe-positive profile). The heel is inward; the round toe end extends outward. Upper core is muted teal, inset 0.105U inside the ink contour. |
-| Sole band | Rounded rectangle | x=-0.250U, y=-0.400U; width 1.140U, height 0.100U; radius 0.050U. Fill deep charcoal to make one thin, separate bottom band against the teal upper. No skin/peach shoe panel. |
-| Toe pivot | Rotation pivot | (0.950,-0.180)U relative to ankle, outward through the front of the shoe. A future toe group may rotate about this exact pivot; shoe art is never redrawn or stretched. |
-
-The ankle pivots stay exactly **left (-0.82,0.45)U and right (0.82,0.45)U** in the zero-angle reference pose. With s=-1 for left and s=+1 for right, the reference toe pivot coordinates are (ankleX+s·0.950, ankleY-0.180): (-1.770,0.270)U and (1.770,0.270)U. The rounded upper spans 1.350U (94.5 px native, about 47 px at phone width); the charcoal sole band is 0.100U high (7 px native). Both sides use identical mirrored shoe proportions.
-
-## Exact body pivots — unchanged reference table
-
-The existing front-view pivots below are unchanged. Left/right x-coordinates mirror about x=0.
-
-| Joint / endpoint | Left (x,y) in U | Right (x,y) in U |
+| Segment | Full core width at proximal pivot | Full core width at distal pivot |
 |---|---:|---:|
-| Neck | (0,7.16) | (0,7.16) |
-| Shoulder | (-1.20,6.50) | (1.20,6.50) |
-| Elbow | (-2.05,5.55) | (2.05,5.55) |
-| Wrist / hand root | (-2.18,4.50) | (2.18,4.50) |
-| Hip | (-0.62,3.98) | (0.62,3.98) |
-| Knee | (-0.75,2.05) | (0.75,2.05) |
-| Ankle / shoe root | (-0.82,0.45) | (0.82,0.45) |
-| Toe | (-1.770,0.270) | (1.770,0.270) |
+| Upper arm, shoulder→elbow | 0.460U | 0.340U |
+| Forearm, elbow→wrist | 0.340U | 0.220U |
+| Thigh, hip→knee | 0.580U | 0.420U |
+| Shin, knee→ankle | 0.420U | 0.280U |
 
-Front-view arm centerline lengths remain upper arm **√1.625 = 1.27475U** and forearm **√1.1194 = 1.05802U**. Leg centerline lengths remain thigh **√3.7418 = 1.93437U** and lower leg **√2.5649 = 1.60153U**.
+A segment with endpoint centers P₀/P₁ and half-widths r₀/r₁ uses linear taper: at normalized distance t, center=P₀+t(P₁−P₀) and half-width=r₀+t(r₁−r₀). Build the two boundary sides from the shared pivot centerline; keep the same radius at both adjoining segment endpoints. Use the established dark outline, nominally 0.105U, around the connected outer silhouette. The taper is symmetric across each segment centerline; pose changes only its centerline angles. This keeps shoulders/thighs substantial and wrists/ankles narrower without deforming either side’s anatomy.
 
-### v4 static rest angles (not animation)
+## Retuned reference pivots and segment lengths
 
-In the front view, `s=-1` left and `s=+1` right; outward-positive means toward that side’s hand/toes. The upper-arm and thigh reference segments keep their v3 pivots. Rotate only each distal chain at the shared joint, preserving the segment’s centerline length:
+The front reference skeleton below is the **zero-rest-angle construction table**, before the stated torso and joint rotations. The pivot positions are exact; rest-pose wrist, elbow, knee, and ankle locations are derived by rigidly rotating fixed-length segments about their parents. That is how the limb can bend without changing its anatomy or moving a joint off its shared endpoint.
 
-- **Elbow/forearm:** set the forearm direction to **12° outward from vertical-down**. Relative to the v3 reference vector from elbow to wrist this is an additional **4.95° outward** rotation. Keep the elbow pivot fixed; rotate the forearm and attached wrist/hand group together.
-- **Knee/shin:** set the shin direction to **12° outward from vertical-down**, i.e. toward the toe-facing side in this flat front view. Relative to the v3 front reference vector from knee to ankle this is an additional **9.5° outward** rotation. Keep the knee pivot fixed; rotate the shin and attached ankle/shoe/toe group together. The thigh-to-shin direction change is about **8.15°** in the front view, a small but visible rest bend.
+| Reference pivot | Left (x,y) U | Right (x,y) U |
+|---|---:|---:|
+| Neck center | (0,6.76) | (0,6.76) |
+| Shoulder | (-1.04,6.22) | (1.04,6.22) |
+| Elbow | (-1.46,5.20) | (1.46,5.20) |
+| Wrist / hand root | (-1.55,4.23) | (1.55,4.23) |
+| Hip | (-0.54,3.95) | (0.54,3.95) |
+| Knee | (-0.60,2.02) | (0.60,2.02) |
+| Ankle / shoe root | (-0.62,0.45) | (0.62,0.45) |
+| Toe pivot | (-1.57,0.27) | (1.57,0.27) |
 
-For a segment of length L leaving pivot (x,y), the rest endpoint is `(x+s·L·sin(12°), y-L·cos(12°))`. The listed wrist, ankle, and toe coordinates remain the exact zero-angle/reference pivot table values above; their v4 rest positions are derived by these rigid rotations, not by changing a pivot or stretching a segment. Both limbs use the same absolute local outward angle, so the rest pose remains mirrored. No motion, timing, or animation is part of this deliverable.
+The reference lengths, identical across the left/right anatomical pairs, are: upper arm **√(0.42²+1.02²)=1.10309U**; forearm **√(0.09²+0.97²)=0.97416U**; thigh **√(0.06²+1.93²)=1.93093U**; shin **√(0.02²+1.57²)=1.57013U**. At rest, calculate each distal endpoint from its fixed parent pivot and this length; do not use the zero-angle endpoint as a second constraint or stretch a part.
 
-The three-quarter drawing retains the established far-side pivots: shoulder (-1.20,6.50), elbow (-1.75,5.35), wrist (-1.90,4.30); hip (-0.40,3.98), knee (-0.35,2.046273), ankle (-0.30,0.445523). Near-side pivots remain the front right-side coordinates. Far hand and shoe groups still use the same mirrored local component geometry; their view placement does not redefine the front-view pivots or proportions.
+### Static rest-pose angles (not animation)
 
-If the design is approved and animated later, rotate existing capsule/rounded-rectangle/ellipse groups around the exact listed neck, shoulder, elbow, wrist, finger-root, hip, knee, ankle, and toe pivots. Never redraw a pose outline, stretch a part, or patch an edge. This is a construction requirement, not authorization to animate in this task.
+Angles are measured from vertical-down; positive means outward from the body on that side. Let s=-1 on the character’s left and s=+1 on the right. A segment of length L from pivot (x,y) at local outward angle θ ends at `(x+s·L·sinθ, y−L·cosθ)`. Torso pivot transforms also carry the shoulder/hip attachments and clothing marks together.
 
-## Hair and clothing detail
+| Part / joint | Left rest angle | Right rest angle | Pose read |
+|---|---:|---:|---|
+| Torso + pelvis tilt about (0,4.50U) | +2° | +2° | Gentle lean toward the left supporting leg; the torso’s own contour remains symmetric. |
+| Neck orientation (follows torso) | +2° | +2° | Short neck rotates with the torso; head remains 0° front-on (25° turn in the three-quarter proof). |
+| Upper arm at shoulder | +8° | +14° | Left arm hangs nearer vertical; right upper arm opens slightly farther out. |
+| Forearm at elbow | +6° | −6° | Left arm is almost straight (2° relative bend); right arm is comfortably bent (20° relative bend). |
+| Hand orientation at wrist | 0° | 0° | Hand geometry remains attached without changing its own proportions. |
+| Thigh at hip | +2° | +8° | Left leg is the bearing leg; right hip/thigh is relaxed outward. |
+| Shin at knee | +1° | −6° | Left knee stays nearly straight (1°); right knee relaxes inward relative to its thigh (14° bend). |
+| Shoe at ankle / toe | 0° / 0° | 0° / 0° | Soles stay grounded and identical. |
+| Finger fan at each finger root | −8° / 0° / +8° | mirrored | Existing inner/middle/outer fan is retained. |
 
-Hair is a simple symmetric scalloped fringe constructed from **three overlapping ellipses**, all filled with the existing deep-charcoal ink and clipped to the head ellipse. In head-local coordinates, the left and right lobes are centered at (-0.55,+1.08)U and (+0.55,+1.08)U, each with radii 0.43U × 0.24U; the centered lobe is at (0,+1.15)U with radii 0.45U × 0.20U. This is a mirror-paired short fringe, not a hair cap, gradients, strokes, strands, or extra colors. The close-up uses the identical fringe and head proportions at uniform scale; three-quarter rotates the fringe with its head.
+The torso rotates as one symmetric part by +2° about (0,4.50U), leaning over the left support. Different shoulder/elbow and hip/knee angles create the asymmetry. **Only pose angles differ left-to-right:** the part widths, taper rules, centerline lengths, local shape controls, hands, shoes, and reference pivot table stay mirrored. The three-quarter sheet uses the same reference lengths and rest angles; it turns the head and layers the far-side limbs, without shortening or reshaping those parts. No animation or timing is authored.
 
-Minimal clothing marks use only the existing ink: a centered V collar from (-0.30,7.04)U through (0,6.82)U to (0.30,7.04)U, and a shallow symmetric waist seam from (-1.00,4.30)U through (0,4.24)U to (1.00,4.30)U. Torso/limbs stay muted teal; the single amber chest circle remains the only accent. The shoe uses only teal upper fill and the existing deep-charcoal sole color; the amber chest mark remains the sole accent.
+## Retained hands, shoes, and their pivots
 
-## Face, palette, and contour system
+### Three-finger hand
 
-The front head is an ellipse centered at (0,8.45)U with radii 1.25U × 1.35U. Eye centers remain (-0.38,8.52)U and (0.38,8.52)U. Each eye white is an ellipse of radii 0.175U × 0.235U, each pupil a 0.088U-radius circle, each glint a 0.026U-radius circle; pupil/glint offsets mirror. The centered smile runs from x=-0.24U to +0.24U with control point (0,7.86)U. The face close-up is a uniform enlargement of this exact face, with the same hair construction.
+Keep the approved rounded-rectangle palm (x=-0.410U, y=-0.480U, size 0.820U×0.480U, radius 0.160U), three equal-width 0.120U finger capsules, and 0.130U splayed thumb. Wrist-local +x points outward; mirror the entire hand group for the opposite side. Finger roots stay at (-0.400,-0.400), (0,-0.400), and (+0.400,-0.400)U; lengths are 0.420U, 0.500U, and 0.420U. Root pivots rotate by -8°, 0°, and +8° from vertical-down. Thumb pivot remains (0.320,-0.180)U with endpoint (0.650,-0.480)U. Preserve finger and thumb pivots relative to the wrist; do not redraw them.
+
+### Teal shoe and charcoal sole
+
+Keep the approved rounded shoe upper, mirrored outward from the ankle: local rounded rectangle x=-0.350U, y=-0.400U, size 1.350U×0.440U, corner radius 0.220U, with muted-teal core. The separate charcoal sole band is x=-0.250U, y=-0.400U, size 1.140U×0.100U, radius 0.050U. No skin-colored shoe detail. Toe pivot remains (0.950,-0.180)U relative to ankle. The reference ankle/toe coordinates are retained in the pivot table; rest positions follow the rotated shin rigidly.
+
+## Approved palette, face, and line treatment
 
 | Use | Color |
 |---|---|
-| Page background | Warm paper `#F5F1E9` |
-| Contours, pupils, hair | Deep charcoal `#26323A` |
-| Head | Warm peach `#F1C9A4` |
-| Torso, arms, legs, palms, fingers, shoe upper | Muted teal `#6C9E9B` |
-| Shoe sole | Deep charcoal `#26323A`, contrasting band; no peach/skin patch |
+| Background | Warm paper `#F5F1E9` |
+| Contours, hair, pupils, shoe sole | Deep charcoal `#26323A` |
+| Head and neck | Warm peach `#F1C9A4` |
+| Torso, tapered limbs, hands, shoe upper | Muted teal `#6C9E9B` |
 | Eye whites and glints | Soft white `#FFFDF8` |
 | Single accent | Amber `#EFB94E`, chest circle only |
 
-The standard contour width is **0.105U = 7.35 px** at full-body size, or 3.675 px at 360 px-wide phone display. Use that same outline width on the head, torso, limb chains, hand and shoe outlines, and face strokes. Capsule cores remain constant width; use no gradients, shadows, sketch marks, or extra color accents. Hair ellipses are solid fill shapes clipped to the head, not separately outlined primitives.
+Keep the smooth 0.105U outer contour and clean flat fills. Interior collar/waist details may be slightly thinner (0.08U) but remain solid and clean. No sketchy strokes, texture, gradient, extra accent, mechanical joint circles, or boxy torso panels.
 
-## Proof and acceptance gates
+## Verification gates
 
-1. **Files:** all four PNGs decode at exactly 720×1280. Full-body and face images are separate; the hand/foot detail is a separate page.
-2. **Mirror geometry:** compare the front character crop reflected about x=0, excluding labels. The hands, finger count/spacing, thumb, shoes, sole bands, fringe lobes, garment seams, and body pivots must be exact left/right reflections. The delivered front PNG character crop has a local raster mirror result of **0 differing RGB channel samples**; inspect at native and 360 px widths.
-3. **Construction / contour:** all outside edges come from ellipses, rounded rectangles, or constant-width round-ended capsules; garment seams use the same standard line width. No overlapping contours may create visible joint bulges, notches, lumpy silhouettes, or inconsistent outline weight.
-4. **Hand/foot/joint read:** inspect all four pages at native size and 360 px. The three fingers fan at -8°/0°/+8° and read as a relaxed hand, not a comb; the teal rounded shoe upper and 0.100U charcoal sole band read as footwear, with no skin-colored shoe panel. Forearms and shins show their 12° outward rest directions while capsule widths remain constant and no elbow/knee bulge appears.
-5. **Character read:** verify the symmetric fringe reads as hair rather than a headband, collar and waist seam read as clothing, face remains friendly/clear, and the single amber accent remains the only accent. Owner eye review is the final gate; this document does not claim owner approval.
+1. All four proof PNGs are exactly 720×1280 and inspected at native size and 360 px display width.
+2. **Cartoon-person read:** owner review confirms the visible neck, shoulder breadth, waist taper, rounded hip, clothing seams, and natural relaxed stance read as a person—not a robot or dress/box silhouette.
+3. **Anatomy symmetry:** mirrored reference coordinates, segment lengths, taper widths, hands, shoes, and torso path are identical. Any left/right variation is explained only by the rest-angle table. No side-specific body reshaping.
+4. **Taper/joints:** shoulder→elbow→wrist and hip→knee→ankle chains use the specified widths, shared endpoint radii, and exact pivot connections; no width spike, contour overlap, joint ball, notch, or lumpy edge. Taper transitions are smooth at full size and phone size.
+5. **Stance:** the left leg visibly bears weight, the right knee is relaxed, the pelvis has the slight stated tilt, the left arm hangs straighter, and the right arm is more bent. Neither asymmetry nor body tilt may look like malformed anatomy.
+6. The original face, hair, collar, single amber mark, fingered hands, and shoes remain recognizably unchanged. Acceptance is the owner’s eye review; numerical geometry does not substitute for the person-not-machine test.
 
-**Hold point:** no animation, pose sheet, or scene integration until the owner accepts this v4 design sheet.
+**Hold point:** no animation, scene integration, or extra pose sheet until the owner accepts the v5 body design.
