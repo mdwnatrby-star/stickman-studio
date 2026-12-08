@@ -1,126 +1,134 @@
-# Character 004 — geometric construction specification, v5
+# Character 004 — geometric construction specification, v5b
 
-**Scope:** static design sheet only. No animation, runtime rig, or extra pose sheets are included. v5 rebuilds the body language while retaining the approved face, hair, palette, amber chest mark, fanned hands, and shoe design.
+**Scope:** static design sheet only. v5b incorporates the reference-sheet lessons of clothing volume, expressive brows, bigger hands/feet, and stance attitude without copying any reference character. No animation, runtime rig, or PR/merge work is included. The approved face, hair, eyes, smile, palette, and single amber accent are retained; the body anatomy and v5 organic torso contour remain unchanged beneath the new garments.
 
 ## Proofs
 
-All four are standalone 720×1280 flat 2D pages:
+All four standalone pages are exactly 720×1280:
 
-- `proofs/character-004/character-004-front.png` — front view, organic torso, tapered limbs, and relaxed asymmetric rest stance.
-- `proofs/character-004/character-004-three-quarter.png` — same body geometry and pose angles, with the established head turn.
-- `proofs/character-004/character-004-face-close-up.png` — unchanged approved face and fringe.
-- `proofs/character-004/character-004-hand-foot-close-up.png` — unchanged approved finger fan and teal shoe with charcoal sole.
+- `proofs/character-004/character-004-front.png` — front outfit, larger details, and belt-side arm pose.
+- `proofs/character-004/character-004-three-quarter.png` — identical construction and stance with the established 25° head turn.
+- `proofs/character-004/character-004-face-close-up.png` — approved face with the new symmetric brows.
+- `proofs/character-004/character-004-hand-foot-close-up.png` — enlarged hand and sneaker construction.
 
-## Coordinate system and retained head / details
+The design remains built from flat geometric primitives: rounded rectangles, ellipses, capsules, and smooth tapered limb chains. No image patching, textures, gradients, animation, or reference-character copying.
 
-Use **U = 70 px** in the full-body sheets. Coordinates are in U, with (0,0) at the midpoint between the sole contacts; x increases to the character’s right and y upward. The page is centered at x=360 px and the sole line is y=1050 px. The head center remains (0,8.45U), with radii 1.25U × 1.35U; nominal top y=9.80U. The face features and their dimensions are unchanged from the approved sheet. The same clipped, symmetric three-ellipse fringe stays attached to the head. The front view keeps 0° head rotation; the three-quarter view rotates the head 25° about (-0.12U,8.45U).
+## Coordinate frame and retained head/body anatomy
 
-Retained face details: eye centers (-0.38,8.52)U and (+0.38,8.52)U; eye whites radii 0.175U × 0.235U; pupils radius 0.088U; glints radius 0.026U; centered smile endpoints x=±0.24U with control point (0,7.86U). No new facial marks or hair colors are introduced.
+Use **U = 70 px** on the full-body pages. Coordinates are in U with (0,0) at the sole baseline midpoint, x increasing to the character’s right and y upward. Page center is x=360 px; baseline is y=1050 px. The head remains centered at (0,8.45U), radii 1.25U × 1.35U. The 3-quarter head remains turned 25° about (-0.12U,8.45U); head turn does not change face-feature proportions.
 
-## Body rebuild — rounded organic torso and neck
+The neck remains the v5 rounded rectangle x=-0.285U, y=6.36U, width .570U, height .820U, radius .210U, warm-peach fill. The underlying torso path is the same symmetric v5 contour, with shoulder span 2.68U, waist span 1.96U, and rounded hip span about 2.16U. It has not been reshaped to make the outfit fit. The underlying bilateral limb dimensions and lengths remain unchanged from v5; garments are separate overlaid shapes.
 
-The old rounded rectangle is removed. The torso is one deterministic **rounded-trapezoid primitive** with bilateral symmetry, broad shoulders, a visible but soft waist taper, and rounded hips/belly. It is a specified cubic contour, not a hand-drawn/freeform trace:
+### Approved face, plus expressive brows
+
+Keep the eye centers at (-.38,8.52)U and (+.38,8.52)U; eye-white radii .175U × .235U; pupil radii .088U; glint radii .026U; centered smile endpoints x=±.24U with control point (0,7.86U). Keep the original clipped, symmetric three-ellipse fringe. Add the same two dark-charcoal rounded brow strokes to the front and close-up proofs, mirrored about x=0:
 
 ```text
-M -.34,6.70
-C -.65,6.68 -1.05,6.56 -1.22,6.34
-C -1.34,6.18 -1.28,5.94 -1.18,5.68
-C -1.08,5.42 -1.00,5.08 -.98,4.76
-C -.97,4.55 -1.05,4.37 -1.08,4.16
-C -1.12,3.94 -.90,3.77 -.62,3.70
-C -.30,3.62 .30,3.62 .62,3.70
-C .90,3.77 1.12,3.94 1.08,4.16
-C 1.05,4.37 .97,4.55 .98,4.76
-C 1.00,5.08 1.08,5.42 1.18,5.68
-C 1.28,5.94 1.34,6.18 1.22,6.34
-C 1.05,6.56 .65,6.68 .34,6.70
-Q 0,6.72 -.34,6.70 Z
+left:  M -.58,8.91 Q -.42,8.98 -.24,8.92
+right: M  .24,8.92 Q  .42,8.98  .58,8.91
+stroke width .075U, round caps and joins
 ```
 
-The shoulder span is about 2.68U; narrowest waist span is 1.96U; rounded hip span is about 2.16U. Keep the path symmetric; do not change its left/right controls to create the relaxed pose. Fill muted teal and use the established 0.105U outer contour.
+The lifted outer ends read friendly and confident, not angry. Brows stay below the fringe and above the eyes. The 3-quarter brow pair follows that view’s existing eye layout. Do not change the approved eyes, pupils, glints, smile, head, or hair.
 
-Add a short visible neck: rounded rectangle x=-0.285U, y=6.36U, width 0.570U, height 0.820U, radius 0.210U, warm-peach fill and standard outline. The head overlaps its top; the shoulder/torso top overlaps its base. This leaves a short neck bridge instead of a head attached directly to shoulder corners.
+## Clothing with geometric volume
 
-Keep the V collar at (-0.30,6.52)U → (0,6.28)U → (0.30,6.52)U and the shallow garment/waist seam (-0.78,4.45)U → (0,4.38)U → (0.78,4.45)U. Retain the single amber circle centered at (0,5.45)U, radius 0.220U. These marks rotate with the torso as part of its pose; they do not change the torso shape.
+### Open short overshirt / jacket
 
-## Tapered limb construction
+The jacket is a second garment mass placed over the unchanged torso, not a replacement torso shape. Its rounded-rectangle shell is x=-1.48U, y=3.82U, width 2.96U, height 2.88U, corner radius .96U, muted-teal fill, and standard charcoal outline. This is slightly wider than the 2.68U shoulder span of the underlying torso; the generously rounded corners keep the silhouette soft. The cropped hem sits above the leg construction.
 
-Every upper/lower limb is a **rounded truncated-cone chain**: straight centerline segments between exact pivots, linearly tapered between specified endpoint widths, with round outer caps only at the limb ends. Draw each limb as one connected silhouette path so adjoining segments share a pivot and a single contour—never draw elbow or knee balls, overlapping outlined capsules, or decorative joint rings. Apply the same segment widths and lengths to the mirrored anatomical pair. At a shared joint the two segment core widths match exactly.
+The center-front opening is an inset warm-white shirt primitive: rounded rectangle x=-.49U, y=3.98U, width .98U, height 2.51U, radius .26U, with a clean charcoal contour. The shirt and the single amber chest circle centered at (0,5.45U), radius .22U, remain visible. Retain the V collar at (-.30,6.48) → (0,6.23) → (.30,6.48)U. Two short charcoal lapel strokes define the open front. Matched rounded patch pockets on both jacket panels use x=-1.22U and +.84U, y=5.40U, each .38U×.34U, radius .09U, with a light .045U outline. The jacket hem uses one shallow seam; no badge, extra accent, or asymmetric garment detail is added.
 
-| Segment | Full core width at proximal pivot | Full core width at distal pivot |
-|---|---:|---:|
-| Upper arm, shoulder→elbow | 0.460U | 0.340U |
-| Forearm, elbow→wrist | 0.340U | 0.220U |
-| Thigh, hip→knee | 0.580U | 0.420U |
-| Shin, knee→ankle | 0.420U | 0.280U |
+### Overshirt sleeves and pants
 
-A segment with endpoint centers P₀/P₁ and half-widths r₀/r₁ uses linear taper: at normalized distance t, center=P₀+t(P₁−P₀) and half-width=r₀+t(r₁−r₀). Build the two boundary sides from the shared pivot centerline; keep the same radius at both adjoining segment endpoints. Use the established dark outline, nominally 0.105U, around the connected outer silhouette. The taper is symmetric across each segment centerline; pose changes only its centerline angles. This keeps shoulders/thighs substantial and wrists/ankles narrower without deforming either side’s anatomy.
+The v5 anatomical arm chains retain their same mirrored lengths, pivots, and core widths (.46/.34/.22U at shoulder/elbow/wrist). The overshirt sleeve is a second, slightly roomier tapered chain along the exact same centerlines, widths (.60/.48/.36U), with a .41U×.24U rounded cuff at each wrist. Sleeve and cuff geometry are identical left/right; only centerline angles differ. The outer sleeve is layered visibly over the jacket front, then the enlarged hand overlays its cuff.
 
-## Retuned reference pivots and segment lengths
+The underlying leg chains also retain the v5 mirrored lengths, pivots, and core widths (.58/.42/.28U at hip/knee/ankle). Pants are a roomy outer chain following those exact same points with widths (.68/.53/.39U). Add a rounded waistband x=-.82U, y=3.72U, size 1.64U×.30U, radius .12U, tilted with the torso; keep one understated center fly seam. Each ankle has the same .60U×.22U rounded cuff band, radius .09U, aligned to the shin angle. The cuff overlaps the sneaker upper. These garment overlays add mass but do not move or resize the anatomy.
 
-The front reference skeleton below is the **zero-rest-angle construction table**, before the stated torso and joint rotations. The pivot positions are exact; rest-pose wrist, elbow, knee, and ankle locations are derived by rigidly rotating fixed-length segments about their parents. That is how the limb can bend without changing its anatomy or moving a joint off its shared endpoint.
+## Larger hand and footwear construction
 
-| Reference pivot | Left (x,y) U | Right (x,y) U |
+### Hands — 125% scale, same finger construction
+
+Scale the whole approved hand group uniformly **1.25× about its wrist root**. This enlarges the palm and finger fan together while preserving the exact same construction: rounded-rectangle palm x=-.410U, y=-.480U, .820U×.480U, radius .160U; three .120U capsule fingers, lengths .420/.500/.420U; and the .130U thumb capsule. Finger roots remain (-.400,-.400), (0,-.400), (+.400,-.400)U, with local angles -8°/0°/+8°. The thumb pivot remains (.320,-.180)U and its endpoint (.650,-.480)U before group scaling. Wrist-local +x points outward and the complete hand part is mirrored for the opposite side.
+
+The right hand rests at the belt/waist as the action pose. Its thumb alone rotates -90° about the unchanged thumb root, hooking inward; the mirrored hand and all finger/thumb dimensions remain identical. The left hand hangs relaxed. No glove seam or new hand color is introduced.
+
+### Chunky sneakers — 125% scale
+
+Scale each approved shoe construction uniformly **1.25×**, mirrored about its ankle-side root. The rounded charcoal outer upper is the existing 1.35U×.55U primitive (local x=-.350U, y=-.450U; radius .245U); its teal core is 1.14U×.36U (x=-.245U, y=-.365U; radius .170U). The charcoal sole band is 1.19U×.155U (x=-.285U, y=-.450U; radius .075U), visibly taller than v5’s sole. Add just two short charcoal lace bars at local y=-.235U and -.105U. No extra accent color, skin-colored shoe panel, or curved decorative mark.
+
+The ankle remains the shoe/cuff pivot. The shoe upper is seated so the scaled sole bottom lands exactly on y=0 in both static poses; the cuff overlaps the upper at the ankle. Retain the toe pivot at local (1.1875,-.225)U from the scaled shoe root, mirrored for the other foot. Shoes and cuffs have identical dimensions; their angles/grounding are pose treatment only.
+
+## Retuned pivot table and fixed anatomy lengths
+
+The following are the zero-angle reference pivots (before torso and joint rotations); the left/right part dimensions and reference points are exact mirrors. Distal pose pivots are derived by rotating fixed-length segments, never by stretching a garment or anatomy segment.
+
+| Reference pivot | Character-left (x,y) U | Character-right (x,y) U |
 |---|---:|---:|
 | Neck center | (0,6.76) | (0,6.76) |
 | Shoulder | (-1.04,6.22) | (1.04,6.22) |
-| Elbow | (-1.46,5.20) | (1.46,5.20) |
-| Wrist / hand root | (-1.55,4.23) | (1.55,4.23) |
-| Hip | (-0.54,3.95) | (0.54,3.95) |
-| Knee | (-0.60,2.02) | (0.60,2.02) |
-| Ankle / shoe root | (-0.62,0.45) | (0.62,0.45) |
-| Toe pivot | (-1.57,0.27) | (1.57,0.27) |
+| Elbow reference | (-1.46,5.20) | (1.46,5.20) |
+| Wrist / hand root reference | (-1.55,4.23) | (1.55,4.23) |
+| Hip | (-.54,3.95) | (.54,3.95) |
+| Knee reference | (-.60,2.02) | (.60,2.02) |
+| Ankle reference | (-.62,.45) | (.62,.45) |
+| Toe pivot reference | (-1.8075,.3375) | (1.8075,.3375) |
 
-The reference lengths, identical across the left/right anatomical pairs, are: upper arm **√(0.42²+1.02²)=1.10309U**; forearm **√(0.09²+0.97²)=0.97416U**; thigh **√(0.06²+1.93²)=1.93093U**; shin **√(0.02²+1.57²)=1.57013U**. At rest, calculate each distal endpoint from its fixed parent pivot and this length; do not use the zero-angle endpoint as a second constraint or stretch a part.
+Fixed mirrored segment lengths: upper arm **1.10309U**; forearm **.97416U**; thigh **1.93093U**; shin **1.57013U**. Full anatomical core widths remain .46/.34/.22U for arm chains and .58/.42/.28U for leg chains. The overlaid clothing widths are specified above and are not anatomy changes.
 
-### Static rest-pose angles (not animation)
+Applying the v5b rest angles yields these derived, shared pivots (rounded to .001U):
 
-Angles are measured from vertical-down; positive means outward from the body on that side. Let s=-1 on the character’s left and s=+1 on the right. A segment of length L from pivot (x,y) at local outward angle θ ends at `(x+s·L·sinθ, y−L·cosθ)`. Torso pivot transforms also carry the shoulder/hip attachments and clothing marks together.
+| Rest pivot | Character-left (x,y) U | Character-right (x,y) U |
+|---|---:|---:|
+| Shoulder | (-1.157,6.143) | (.918,6.288) |
+| Elbow | (-1.311,5.051) | (1.331,5.266) |
+| Wrist / cuff root | (-1.413,4.082) | (.679,4.542) |
+| Hip | (-.500,3.914) | (.577,3.989) |
+| Knee | (-.601,1.985) | (1.011,2.108) |
+| Ankle | (-.601,.415) | (.820,.549) |
+| Grounded shoe root | (-.601,.563) | (.820,.563) |
+| Toe pivot | (-1.789,.338) | (2.008,.338) |
 
-| Part / joint | Left rest angle | Right rest angle | Pose read |
+The ankle cuff overlaps the sneaker; the grounded shoe root uses a small vertical seating correction so the enlarged identical soles share baseline y=0 even though the ankle pivots are at slightly different heights. This affects only the static shoe seating, not leg length or anatomy.
+
+## Static v5b rest-pose angles
+
+Angles are measured from vertical-down; positive is outward on each side. Let s=-1 for character-left and s=+1 for character-right. For a segment of fixed length L at angle θ, `(x,y)` ends at `(x+s·L·sinθ, y−L·cosθ)`. The torso, neck, shirt, jacket shell, and jacket marks rotate together +4° about (0,4.50U); the pelvis/waistband follows that same tilt. Torso contour itself remains symmetric.
+
+| Joint / part | Character-left | Character-right | Static pose read |
 |---|---:|---:|---|
-| Torso + pelvis tilt about (0,4.50U) | +2° | +2° | Gentle lean toward the left supporting leg; the torso’s own contour remains symmetric. |
-| Neck orientation (follows torso) | +2° | +2° | Short neck rotates with the torso; head remains 0° front-on (25° turn in the three-quarter proof). |
-| Upper arm at shoulder | +8° | +14° | Left arm hangs nearer vertical; right upper arm opens slightly farther out. |
-| Forearm at elbow | +6° | −6° | Left arm is almost straight (2° relative bend); right arm is comfortably bent (20° relative bend). |
-| Hand orientation at wrist | 0° | 0° | Hand geometry remains attached without changing its own proportions. |
-| Thigh at hip | +2° | +8° | Left leg is the bearing leg; right hip/thigh is relaxed outward. |
-| Shin at knee | +1° | −6° | Left knee stays nearly straight (1°); right knee relaxes inward relative to its thigh (14° bend). |
-| Shoe at ankle / toe | 0° / 0° | 0° / 0° | Soles stay grounded and identical. |
-| Finger fan at each finger root | −8° / 0° / +8° | mirrored | Existing inner/middle/outer fan is retained. |
+| Torso + pelvis + jacket + neck tilt | +4° | +4° | Upper body leans over the supporting left leg. |
+| Upper arm at shoulder | +8° | +22° | Left hangs; right elbow opens out to set the waist-rest action. |
+| Forearm at elbow | +6° | −42° | Left is nearly straight (2° relative bend); right is distinctly bent inward (64° relative bend). |
+| Hand at wrist | 0° | 0° | Palm/finger construction stays unchanged. |
+| Right thumb at its root | 0° | −90° | Right thumb hooks inward toward the belt; geometry remains same size. |
+| Thigh at hip | +3° | +13° | Left side bears weight; right leg relaxes outward. |
+| Shin at knee | 0° | −7° | Left supporting shin stays straight; right knee relaxes (20° relative bend). |
+| Cuff / shoe | 0° | 0° | Cuffs and chunky soles remain grounded and mirrored. |
+| Finger roots | −8°/0°/+8° | same mirrored fan | Retained three-finger hand construction. |
 
-The torso rotates as one symmetric part by +2° about (0,4.50U), leaning over the left support. Different shoulder/elbow and hip/knee angles create the asymmetry. **Only pose angles differ left-to-right:** the part widths, taper rules, centerline lengths, local shape controls, hands, shoes, and reference pivot table stay mirrored. The three-quarter sheet uses the same reference lengths and rest angles; it turns the head and layers the far-side limbs, without shortening or reshaping those parts. No animation or timing is authored.
+The rest-angle asymmetry is limited to pose: upper/lower arm centerlines, thigh/shin centerlines, the right thumb rotation, and shared torso tilt. Segment lengths, width profiles, garment shapes, face parts, hands, and shoes remain mirrored. The right forearm bends toward the waist while the left arm hangs; the left leg remains the support. The three-quarter sheet uses the same construction and angles, changing only the established head turn and part overlap. These are static rest-pose angles, not animation keys.
 
-## Retained hands, shoes, and their pivots
-
-### Three-finger hand
-
-Keep the approved rounded-rectangle palm (x=-0.410U, y=-0.480U, size 0.820U×0.480U, radius 0.160U), three equal-width 0.120U finger capsules, and 0.130U splayed thumb. Wrist-local +x points outward; mirror the entire hand group for the opposite side. Finger roots stay at (-0.400,-0.400), (0,-0.400), and (+0.400,-0.400)U; lengths are 0.420U, 0.500U, and 0.420U. Root pivots rotate by -8°, 0°, and +8° from vertical-down. Thumb pivot remains (0.320,-0.180)U with endpoint (0.650,-0.480)U. Preserve finger and thumb pivots relative to the wrist; do not redraw them.
-
-### Teal shoe and charcoal sole
-
-Keep the approved rounded shoe upper, mirrored outward from the ankle: local rounded rectangle x=-0.350U, y=-0.400U, size 1.350U×0.440U, corner radius 0.220U, with muted-teal core. The separate charcoal sole band is x=-0.250U, y=-0.400U, size 1.140U×0.100U, radius 0.050U. No skin-colored shoe detail. Toe pivot remains (0.950,-0.180)U relative to ankle. The reference ankle/toe coordinates are retained in the pivot table; rest positions follow the rotated shin rigidly.
-
-## Approved palette, face, and line treatment
+## Approved palette and line treatment
 
 | Use | Color |
 |---|---|
-| Background | Warm paper `#F5F1E9` |
-| Contours, hair, pupils, shoe sole | Deep charcoal `#26323A` |
-| Head and neck | Warm peach `#F1C9A4` |
-| Torso, tapered limbs, hands, shoe upper | Muted teal `#6C9E9B` |
-| Eye whites and glints | Soft white `#FFFDF8` |
-| Single accent | Amber `#EFB94E`, chest circle only |
+| Warm-paper page | `#F5F1E9` |
+| Contours, hair, pupils, shoe sole, lace bars | `#26323A` |
+| Head/neck skin | `#F1C9A4` |
+| Jacket, pants, sleeves, cuffs, hands, shoe upper | `#6C9E9B` |
+| Shirt, eye whites, glints | `#FFFDF8` |
+| Single amber accent | `#EFB94E`, chest circle only |
 
-Keep the smooth 0.105U outer contour and clean flat fills. Interior collar/waist details may be slightly thinner (0.08U) but remain solid and clean. No sketchy strokes, texture, gradient, extra accent, mechanical joint circles, or boxy torso panels.
+Use smooth, clean .105U outer contours and flat fills. Smaller garment seams may use lighter solid strokes. No scratchy linework, gradients, texture, extra amber marks, mechanical joint balls, or robot panels.
 
 ## Verification gates
 
-1. All four proof PNGs are exactly 720×1280 and inspected at native size and 360 px display width.
-2. **Cartoon-person read:** owner review confirms the visible neck, shoulder breadth, waist taper, rounded hip, clothing seams, and natural relaxed stance read as a person—not a robot or dress/box silhouette.
-3. **Anatomy symmetry:** mirrored reference coordinates, segment lengths, taper widths, hands, shoes, and torso path are identical. Any left/right variation is explained only by the rest-angle table. No side-specific body reshaping.
-4. **Taper/joints:** shoulder→elbow→wrist and hip→knee→ankle chains use the specified widths, shared endpoint radii, and exact pivot connections; no width spike, contour overlap, joint ball, notch, or lumpy edge. Taper transitions are smooth at full size and phone size.
-5. **Stance:** the left leg visibly bears weight, the right knee is relaxed, the pelvis has the slight stated tilt, the left arm hangs straighter, and the right arm is more bent. Neither asymmetry nor body tilt may look like malformed anatomy.
-6. The original face, hair, collar, single amber mark, fingered hands, and shoes remain recognizably unchanged. Acceptance is the owner’s eye review; numerical geometry does not substitute for the person-not-machine test.
+1. All four PNGs remain exactly 720×1280; inspect native and 360px display widths.
+2. Clothing reads as a soft, open overshirt over a visible shirt, roomy cuffed pants, and confident chunky sneakers—not a box, armor, or machine torso.
+3. The brow addition is friendly/confident; approved eyes, smile, and fringe remain unchanged.
+4. Both sides have exact mirrored anatomical and garment shapes. Natural asymmetry comes only from the rest-angle table and right-thumb pose; no lopsided anatomy, joint bulges, lumpy contour, or unintended overlap.
+5. The arm-at-waist action reads clearly, the left leg visibly supports the relaxed stance, and both large hands/shoes remain proportionate rather than clownish.
+6. Owner acceptance remains the final “cartoon person, not machine” test; numeric construction checks do not substitute for that judgment.
 
-**Hold point:** no animation, scene integration, or extra pose sheet until the owner accepts the v5 body design.
+**Hold point:** no animation, scene integration, or extra pose sheet until the owner accepts v5b.
