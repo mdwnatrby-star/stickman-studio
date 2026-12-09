@@ -378,8 +378,10 @@ export function createKitchenScene(renderer, options = {}) {
   const cameraSide = V(2.6, 0, 1.6).sub(V(character.root.position.x, 0, character.root.position.z)).setY(0).normalize();
   const facingDot = characterForward.dot(cameraSide);
   if (facingDot <= .5) throw new Error(`Character must face the camera side (forward dot ${facingDot.toFixed(3)})`);
-  const rig = character.root.children[0];
-  const headPivot = rig.children.find(child => child.isGroup && Math.abs(child.position.y - 2.20) < .001);
+  // createCharacter returns the rig and the head pivot directly; the old position.y === 2.20
+  // search never matched (the pivot sits at y = 1.80) and threw before the scene could build.
+  const rig = character.rig;
+  const headPivot = character.headPivot;
   if (!headPivot) throw new Error('Could not locate the character head pivot for tracked focus');
 
   const camera = new THREE.PerspectiveCamera(43, 720 / 1280, .08, 40);

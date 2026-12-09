@@ -235,8 +235,13 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
   const shirtTorsoGeometry = new THREE.LatheGeometry(shirtProfile, 256);
   shirtTorsoGeometry.scale(1, 1, .76);
   shirtTorsoGeometry.computeVertexNormals();
-  const shirtTorso = garmentMesh(shirtTorsoGeometry, materials.shirt, rig, 'tailored shirt torso', 'shirt', 'torso');
-  shirtTorso.position.y = 1.185; shirtTorso.material.bumpScale = 0; shirtTorso.castShadow = false; shirtTorso.receiveShadow = false;
+  // The torso suppresses weave relief on its own material copy. Mutating the shared shirt
+  // material here used to switch bump off for every other shirt part (sleeves, cuffs, hem).
+  const shirtTorsoMaterial = materials.shirt.clone();
+  shirtTorsoMaterial.name = 'shirt-fabric-ink-teal-torso';
+  shirtTorsoMaterial.bumpScale = 0;
+  const shirtTorso = garmentMesh(shirtTorsoGeometry, shirtTorsoMaterial, rig, 'tailored shirt torso', 'shirt', 'torso');
+  shirtTorso.position.y = 1.185; shirtTorso.castShadow = false; shirtTorso.receiveShadow = false;
   // Raised collar, shirt placket, and a continuous fitted hem binding finish the shirt.
   const hem = garmentMesh(new THREE.CylinderGeometry(.134, .134, .030, 256, 1), materials.shirt, rig, 'continuous fitted shirt hem binding', 'shirt', 'hem');
   hem.scale.z = .76; hem.position.y = .850; hem.castShadow = false; hem.receiveShadow = false;
@@ -337,6 +342,11 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
   // Articulated sleeves, trousers, palms, five fingers, and correctly sized shoes.
   const shoulderPoints = [V(-.20, CHARACTER_DESIGN.shoulderY, 0), V(.20, CHARACTER_DESIGN.shoulderY, 0)];
   const elbows = [], wrists = [], hands = [], armUpper = [], armLower = [], legUpper = [], legLower = [], knees = [], ankles = [], shoes = [];
+  // Rounded elbow and knee caps close the flat cylinder ends so no disc or gap shows through at
+  // extreme poses. The shoulder needs none: the upper sleeve starts inside the torso, so its
+  // cylinder end is buried and the shoulder silhouette stays the torso's own shoulder line.
+  const elbowCaps = [], kneeCaps = [];
+  const sleeveRoots = [V(-.140, CHARACTER_DESIGN.shoulderY - .040, 0), V(.140, CHARACTER_DESIGN.shoulderY - .040, 0)];
   parts.landmarks = {
     shoulders: shoulderPoints,
     hips: [V(-.1425, CHARACTER_DESIGN.hipY, 0), V(.1425, CHARACTER_DESIGN.hipY, 0)],
@@ -350,6 +360,8 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
     const lowerSleeve = makeSegment(rig, side < 0 ? 'left fitted forearm sleeve' : 'right fitted forearm sleeve', new THREE.CylinderGeometry(.041, .030, 1, 24, 1), materials.shirt, 'shirt', 'forearm-sleeve');
     armUpper.push(upperSleeve); armLower.push(lowerSleeve);
     parts.garments.shirt.push(upperSleeve, lowerSleeve);
+    const elbowCap = garmentMesh(new THREE.SphereGeometry(1, 24, 18), materials.shirt, rig, side < 0 ? 'rounded left elbow joint cap' : 'rounded right elbow joint cap', 'shirt', 'elbow-cap');
+    elbowCap.scale.set(.0425, .0425, .0425); elbowCaps.push(elbowCap);
     const cuff = garmentMesh(new THREE.CylinderGeometry(.035, .034, .045, 24), materials.collar, rig, side < 0 ? 'left narrow shirt cuff' : 'right narrow shirt cuff', 'shirt', 'cuff');
     cuff.userData.side = sideIndex;
 
@@ -389,12 +401,14 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
     const lowerTrouser = makeSegment(rig, side < 0 ? 'left tapered trouser calf' : 'right tapered trouser calf', new THREE.CylinderGeometry(.049, .032, 1, 24, 1), materials.trousers, 'trousers', 'calf');
     legUpper.push(upperTrouser); legLower.push(lowerTrouser);
     parts.garments.trousers.push(upperTrouser, lowerTrouser);
+    const kneeCap = garmentMesh(new THREE.SphereGeometry(1, 24, 18), materials.trousers, rig, side < 0 ? 'rounded left knee joint cap' : 'rounded right knee joint cap', 'trousers', 'knee-cap');
+    kneeCap.scale.set(.0535, .0535, .0535); kneeCaps.push(kneeCap);
     const hemCuff = garmentMesh(new THREE.CylinderGeometry(.036, .035, .035, 24), materials.trouserSeam, rig, side < 0 ? 'left trouser hem' : 'right trouser hem', 'trousers', 'hem');
     hemCuff.userData.side = sideIndex;
 
     const shoe = new THREE.Group(); shoe.name = side < 0 ? 'left fitted leather shoe' : 'right fitted leather shoe'; rig.add(shoe); shoes.push(shoe);
     const outsole = garmentMesh(new THREE.SphereGeometry(1, 28, 18), materials.sole, shoe, 'shaped dark outsole', 'shoes', 'outsole');
-    outsole.scale.set(.068, .014, .137); outsole.position.set(0, -.050, .040);
+    outsole.scale.set(.068, .016, .137); outsole.position.set(0, -.062, .040);
     const upper = garmentMesh(new THREE.SphereGeometry(1, 32, 22), materials.shoe, shoe, 'fitted leather shoe upper', 'shoes', 'upper');
     upper.scale.set(.065, .052, .131); upper.position.set(0, -.020, .041);
     const toe = garmentMesh(new THREE.SphereGeometry(1, 24, 16), materials.shoe, shoe, 'rounded but low-profile toe box', 'shoes', 'toe');
@@ -406,6 +420,10 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
       laceMesh.position.set(0, .036 - lace * .008, .048 + lace * .011);
     }
   }
+
+  // Lowest point of a shoe measured in its own space, so the sole can be planted on the floor plane.
+  root.updateMatrixWorld(true);
+  const shoeSoleOffset = Math.min(...shoes.map(shoe => new THREE.Box3().setFromObject(shoe).min.y));
 
   // Correct a cuff/hem and join intersections with per-frame clothing coverage, no exposed ball joints.
   const cuffMeshes = [...parts.garments.shirt].filter(object => object.userData.garmentPart === 'cuff');
@@ -442,6 +460,7 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
       const foreDirection = limbDirection(xAngle, zAngle, pose.elbows[index], yAngle);
       const wristPoint = elbowPoint.clone().addScaledVector(foreDirection, CHARACTER_DESIGN.forearmLength);
       elbows[index].position.copy(elbowPoint);
+      elbowCaps[index].position.copy(elbowPoint);
       wrists[index].position.copy(wristPoint);
       hands[index].position.copy(wristPoint);
       hands[index].quaternion.setFromUnitVectors(V(0, 1, 0), foreDirection);
@@ -457,20 +476,34 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
       cuff.quaternion.setFromUnitVectors(V(0, 1, 0), foreDirection);
       cuff.scale.set(1, 1, 1);
       cuff.rotation.set(cuff.rotation.x, cuff.rotation.y, cuff.rotation.z);
-      segment(armUpper[index], shoulder, elbowPoint);
+      // The upper sleeve runs from a point inside the torso to the elbow, so its top end is buried
+      // and the shoulder silhouette stays the torso's own shoulder line: no ball, no flat disc.
+      segment(armUpper[index], sleeveRoots[index], elbowPoint);
       segment(armLower[index], elbowPoint, wristPoint);
 
       const hip = V(side * .1425, CHARACTER_DESIGN.hipY, 0);
       const thighDirection = limbDirection(pose.hips[index][0], pose.hips[index][1], 0);
       const kneePoint = hip.clone().addScaledVector(thighDirection, CHARACTER_DESIGN.upperLegLength);
-      const shinDirection = limbDirection(pose.hips[index][0], pose.hips[index][1], pose.knees[index]);
+      // A knee hinges backwards: a positive knee angle swings the shin behind the thigh (-z).
+      const shinDirection = limbDirection(pose.hips[index][0], pose.hips[index][1], -pose.knees[index]);
       const anklePoint = kneePoint.clone().addScaledVector(shinDirection, CHARACTER_DESIGN.lowerLegLength);
       knees[index].position.copy(kneePoint);
+      kneeCaps[index].position.copy(kneePoint);
       ankles[index].position.copy(anklePoint);
       segment(legUpper[index], hip, kneePoint);
       segment(legLower[index], kneePoint, anklePoint);
-      const shoe = shoes[index]; shoe.position.copy(anklePoint); shoe.position.y += .078;
-      shoe.rotation.y = side * .035;
+      const shoe = shoes[index];
+      // Ground contact: the outsole is held level with the floor (the rig's lean and twist are
+      // cancelled out of the shoe), planted on y=0 while the ankle sits at standing height, and it
+      // travels with the ankle once the foot lifts.
+      const ride = smooth((anklePoint.y - .030) / .030);
+      shoe.quaternion.setFromEuler(rig.rotation).invert().multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), side * .035));
+      shoe.position.copy(anklePoint);
+      // Solve the shoe's local height so the levelled outsole lands exactly on the target height.
+      const rigRotation = new THREE.Matrix4().makeRotationFromEuler(rig.rotation).elements;
+      const soleTarget = ride * (anklePoint.y + .078 + shoeSoleOffset);
+      const slope = rigRotation[5] * rig.scale.y;
+      shoe.position.y = (soleTarget - shoeSoleOffset - rig.position.y - rigRotation[1] * shoe.position.x * rig.scale.x - rigRotation[9] * shoe.position.z * rig.scale.z) / slope;
       const hem = trouserHemMeshes.find(object => object.userData.side === index);
       hem.position.copy(anklePoint).addScaledVector(shinDirection, -.045);
       hem.quaternion.setFromUnitVectors(V(0, 1, 0), shinDirection);
@@ -544,7 +577,10 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
   };
   root.userData.measuredProportions.headToHeight = root.userData.measuredProportions.headHeight / root.userData.measuredProportions.totalHeight;
   root.userData.measuredProportions.headToShoulder = root.userData.measuredProportions.headWidth / root.userData.measuredProportions.shoulderSpan;
-  root.userData.measuredProportions.upperArmLength = armUpper[0].scale.y;
+  // The sleeve mesh starts inside the torso, so the anatomical arm length is the shoulder-to-elbow
+  // pivot span; the mesh length is reported separately.
+  root.userData.measuredProportions.upperArmLength = shoulderPoints[0].distanceTo(elbows[0].position);
+  root.userData.measuredProportions.upperSleeveMeshLength = armUpper[0].scale.y;
   root.userData.measuredProportions.forearmLength = armLower[0].scale.y;
   root.userData.measuredProportions.upperLegLength = legUpper[0].scale.y;
   root.userData.measuredProportions.lowerLegLength = legLower[0].scale.y;
