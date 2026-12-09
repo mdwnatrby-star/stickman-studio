@@ -342,9 +342,11 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
   // Articulated sleeves, trousers, palms, five fingers, and correctly sized shoes.
   const shoulderPoints = [V(-.20, CHARACTER_DESIGN.shoulderY, 0), V(.20, CHARACTER_DESIGN.shoulderY, 0)];
   const elbows = [], wrists = [], hands = [], armUpper = [], armLower = [], legUpper = [], legLower = [], knees = [], ankles = [], shoes = [];
-  // Rounded joint caps close the flat cylinder ends at shoulder, elbow and knee so no disc or gap
-  // shows through at extreme poses.
-  const shoulderCaps = [], elbowCaps = [], kneeCaps = [];
+  // Rounded elbow and knee caps close the flat cylinder ends so no disc or gap shows through at
+  // extreme poses. The shoulder needs none: the upper sleeve starts inside the torso, so its
+  // cylinder end is buried and the shoulder silhouette stays the torso's own shoulder line.
+  const elbowCaps = [], kneeCaps = [];
+  const sleeveRoots = [V(-.140, CHARACTER_DESIGN.shoulderY - .040, 0), V(.140, CHARACTER_DESIGN.shoulderY - .040, 0)];
   parts.landmarks = {
     shoulders: shoulderPoints,
     hips: [V(-.1425, CHARACTER_DESIGN.hipY, 0), V(.1425, CHARACTER_DESIGN.hipY, 0)],
@@ -358,8 +360,6 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
     const lowerSleeve = makeSegment(rig, side < 0 ? 'left fitted forearm sleeve' : 'right fitted forearm sleeve', new THREE.CylinderGeometry(.041, .030, 1, 24, 1), materials.shirt, 'shirt', 'forearm-sleeve');
     armUpper.push(upperSleeve); armLower.push(lowerSleeve);
     parts.garments.shirt.push(upperSleeve, lowerSleeve);
-    const shoulderCap = garmentMesh(new THREE.SphereGeometry(1, 24, 18), materials.shirt, rig, side < 0 ? 'rounded left shoulder joint cap' : 'rounded right shoulder joint cap', 'shirt', 'shoulder-cap');
-    shoulderCap.scale.set(.0525, .0525, .0525); shoulderCap.position.copy(shoulderPoints[sideIndex]); shoulderCaps.push(shoulderCap);
     const elbowCap = garmentMesh(new THREE.SphereGeometry(1, 24, 18), materials.shirt, rig, side < 0 ? 'rounded left elbow joint cap' : 'rounded right elbow joint cap', 'shirt', 'elbow-cap');
     elbowCap.scale.set(.0425, .0425, .0425); elbowCaps.push(elbowCap);
     const cuff = garmentMesh(new THREE.CylinderGeometry(.035, .034, .045, 24), materials.collar, rig, side < 0 ? 'left narrow shirt cuff' : 'right narrow shirt cuff', 'shirt', 'cuff');
@@ -408,7 +408,7 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
 
     const shoe = new THREE.Group(); shoe.name = side < 0 ? 'left fitted leather shoe' : 'right fitted leather shoe'; rig.add(shoe); shoes.push(shoe);
     const outsole = garmentMesh(new THREE.SphereGeometry(1, 28, 18), materials.sole, shoe, 'shaped dark outsole', 'shoes', 'outsole');
-    outsole.scale.set(.068, .014, .137); outsole.position.set(0, -.050, .040);
+    outsole.scale.set(.068, .016, .137); outsole.position.set(0, -.062, .040);
     const upper = garmentMesh(new THREE.SphereGeometry(1, 32, 22), materials.shoe, shoe, 'fitted leather shoe upper', 'shoes', 'upper');
     upper.scale.set(.065, .052, .131); upper.position.set(0, -.020, .041);
     const toe = garmentMesh(new THREE.SphereGeometry(1, 24, 16), materials.shoe, shoe, 'rounded but low-profile toe box', 'shoes', 'toe');
@@ -476,7 +476,9 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
       cuff.quaternion.setFromUnitVectors(V(0, 1, 0), foreDirection);
       cuff.scale.set(1, 1, 1);
       cuff.rotation.set(cuff.rotation.x, cuff.rotation.y, cuff.rotation.z);
-      segment(armUpper[index], shoulder, elbowPoint);
+      // The upper sleeve runs from a point inside the torso to the elbow, so its top end is buried
+      // and the shoulder silhouette stays the torso's own shoulder line: no ball, no flat disc.
+      segment(armUpper[index], sleeveRoots[index], elbowPoint);
       segment(armLower[index], elbowPoint, wristPoint);
 
       const hip = V(side * .1425, CHARACTER_DESIGN.hipY, 0);
@@ -575,7 +577,10 @@ export function createCharacter({ body = 0xc88f70, accent = 0x78a69d, seed = 1 }
   };
   root.userData.measuredProportions.headToHeight = root.userData.measuredProportions.headHeight / root.userData.measuredProportions.totalHeight;
   root.userData.measuredProportions.headToShoulder = root.userData.measuredProportions.headWidth / root.userData.measuredProportions.shoulderSpan;
-  root.userData.measuredProportions.upperArmLength = armUpper[0].scale.y;
+  // The sleeve mesh starts inside the torso, so the anatomical arm length is the shoulder-to-elbow
+  // pivot span; the mesh length is reported separately.
+  root.userData.measuredProportions.upperArmLength = shoulderPoints[0].distanceTo(elbows[0].position);
+  root.userData.measuredProportions.upperSleeveMeshLength = armUpper[0].scale.y;
   root.userData.measuredProportions.forearmLength = armLower[0].scale.y;
   root.userData.measuredProportions.upperLegLength = legUpper[0].scale.y;
   root.userData.measuredProportions.lowerLegLength = legLower[0].scale.y;
