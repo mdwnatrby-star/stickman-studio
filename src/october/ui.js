@@ -55,7 +55,7 @@ export function drawGrain(ctx, t, amount = 1) {
   const ox = -((seed * 73) % 256);
   const oy = -((seed * 151) % 256);
   ctx.save();
-  ctx.globalAlpha = 0.55 * amount;
+  ctx.globalAlpha = 0.42 * amount; // less entropy → far smaller encodes; still filmic
   for (let y = oy; y < 1080; y += 256) for (let x = ox; x < 1920; x += 256) ctx.drawImage(tile, x, y);
   ctx.restore();
 }
