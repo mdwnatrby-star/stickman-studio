@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>حرب أكتوبر 1973 — film</title>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #01030a; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+  @font-face { font-family: 'NotoKufi'; font-weight: 400; font-display: block;
+    src: url('/node_modules/@expo-google-fonts/noto-kufi-arabic/400Regular/NotoKufiArabic_400Regular.ttf'); }
+  @font-face { font-family: 'NotoKufi'; font-weight: 700; font-display: block;
+    src: url('/node_modules/@expo-google-fonts/noto-kufi-arabic/700Bold/NotoKufiArabic_700Bold.ttf'); }
+  @font-face { font-family: 'NotoKufi'; font-weight: 900; font-display: block;
+    src: url('/node_modules/@expo-google-fonts/noto-kufi-arabic/900Black/NotoKufiArabic_900Black.ttf'); }
+  @font-face { font-family: 'Cairo'; font-weight: 400; font-display: block;
+    src: url('/node_modules/@expo-google-fonts/cairo/400Regular/Cairo_400Regular.ttf'); }
+  @font-face { font-family: 'Cairo'; font-weight: 600; font-display: block;
+    src: url('/node_modules/@expo-google-fonts/cairo/600SemiBold/Cairo_600SemiBold.ttf'); }
+  @font-face { font-family: 'Cairo'; font-weight: 700; font-display: block;
+    src: url('/node_modules/@expo-google-fonts/cairo/700Bold/Cairo_700Bold.ttf'); }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import { createFilm } from '/src/october/film.js';
+import { buildTimeline } from '/src/october/script.js';
+
+async function loadJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url} → ${r.status}`);
+  return r.json();
+}
+
+async function boot() {
+  // fonts must be ready before any canvas text is measured
+  const probes = [
+    '900 100px "NotoKufi"', '700 40px "NotoKufi"', '400 40px "NotoKufi"',
+    '700 52px "Cairo"', '600 30px "Cairo"', '400 30px "Cairo"'
+  ];
+  await Promise.all(probes.map(f => document.fonts.load(f, 'حرب أكتوبر 1973 مصر القناة')));
+  await document.fonts.ready;
+
+  const [mapData, timelineRaw] = await Promise.all([
+    loadJSON('/assets/map/me.json'),
+    loadJSON('/assets/timeline.json')
+  ]);
+  const timeline = buildTimeline(timelineRaw.durations);
+  const film = createFilm(mapData, timeline);
+
+  const stage = document.querySelector('#stage');
+  const sctx = stage.getContext('2d', { alpha: false });
+
+  window.film = film;
+  window.timeline = timeline;
+  window.renderOctober = t => {
+    const c = film.render(t);
+    sctx.drawImage(c, 0, 0);
+    return true;
+  };
+  window.readMetrics = () => {
+    const img = sctx.getImageData(0, 0, 1920, 1080).data;
+    let sum = 0, blown = 0, central = 0, cc = 0;
+    for (let y = 0; y < 1080; y += 3) for (let x = 0; x < 1920; x += 3) {
+      const i = (y * 1920 + x) * 4;
+      const l = .2126 * img[i] + .7152 * img[i + 1] + .0722 * img[i + 2];
+      sum += l;
+      if (l > 245) blown++;
+      if (x > 576 && x < 1344 && y > 324 && y < 756) { central += l; cc++; }
+    }
+    const n = Math.ceil(1080 / 3) * Math.ceil(1920 / 3);
+    return { meanLuma: sum / n, blownPercent: 100 * blown / n, centralMeanLuma: central / cc };
+  };
+  window.ready = true;
+}
+
+boot().catch(err => {
+  console.error(err);
+  window.__bootError = String(err && err.stack || err);
+  window.ready = true;
+});
+</script>
+</body>
+</html>

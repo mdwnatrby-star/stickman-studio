@@ -9,7 +9,19 @@
     "proof:character": "node tools/character-proof.mjs"
   },
   "dependencies": {
+    "@expo-google-fonts/amiri": "^0.4.1",
+    "@expo-google-fonts/cairo": "^0.4.2",
+    "@expo-google-fonts/noto-kufi-arabic": "^0.4.3",
+    "@fontsource/amiri": "^5.3.1",
+    "@fontsource/cairo": "^5.3.1",
+    "@fontsource/noto-kufi-arabic": "^5.3.1",
+    "@napi-rs/canvas": "^1.2.1",
+    "@sparticuz/chromium": "^131.0.1",
     "puppeteer-core": "^23.11.1",
     "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@ffprobe-installer/ffprobe": "^2.1.2"
   }
 }
